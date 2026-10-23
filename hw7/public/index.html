@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日任務</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="board">
+    <p class="eyebrow">TASK BOARD</p>
+    <h1>今日任務<span class="dot">.</span></h1>
+    <p class="intro">把需要完成的事整理在這裡，一次做好一件事。</p>
+    <form id="task-form">
+      <label for="title">新增任務</label>
+      <div class="form-row">
+        <input id="title" name="title" maxlength="100" placeholder="例如：完成軟體工程作業" required autocomplete="off">
+        <button type="submit">新增</button>
+      </div>
+    </form>
+    <p id="message" role="alert" hidden></p>
+    <section aria-labelledby="list-heading">
+      <div class="list-heading"><h2 id="list-heading">我的清單</h2><span id="count">0 / 0 已完成</span></div>
+      <ul id="tasks"></ul>
+      <p id="empty">目前沒有任務。新增第一件事吧！</p>
+    </section>
+  </main>
+</body>
+</html>

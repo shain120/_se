@@ -1,0 +1,17 @@
+{
+  "name": "hw7-task-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test:unit": "node --test tests/unit.test.js",
+    "test:system": "node --test tests/system.test.js",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:system && npm run test:e2e",
+    "screenshots": "node scripts/capture-test-screenshots.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}
