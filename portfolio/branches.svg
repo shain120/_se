@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="#f4f7ff" font-family="system-ui,sans-serif" font-size="28">
+<rect width="800" height="500" rx="32" fill="#10172b"/>
+<text x="60" y="75" font-size="35" font-weight="600">se-test-example1/git-example</text>
+<g stroke-width="6" fill="none"><path d="M79 160H484" stroke="#94bfff"/><path d="M192 160C300 160 235 254 352 254H484" stroke="#ae98ff"/><path d="M79 160V394H164" stroke="#5bdaca" stroke-dasharray="8 10"/></g>
+<circle cx="79" cy="160" r="14" fill="#94bfff"/><circle cx="484" cy="160" r="14" fill="#94bfff"/><circle cx="484" cy="254" r="14" fill="#ae98ff"/><circle cx="164" cy="394" r="14" fill="#5bdaca"/>
+<text x="522" y="169">main</text><text x="522" y="264">testbranch</text><text x="208" y="405" font-size="34">shain120/git-example</text><text x="208" y="355" fill="#5bdaca" font-size="22">Fork</text></svg>

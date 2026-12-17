@@ -42,6 +42,8 @@ Browser ── HTTP 127.0.0.1:8080 ──> web (Nginx :80)
 
 ### 驗證重點
 
+[實測紀錄 7a05724](https://github.com/shain120/_se/actions/runs/50093671032) 已通過。Ubuntu 執行環境從 Dockerfile 建置 API，啟動三個服務後，測試經由 Nginx 新增部署、檢查狀態變更、重建容器後讀回原紀錄，最後刪除測試資料並查到刪除事件。
+
 1. 用 `docker compose config --quiet` 檢查設定，再用 `up --build -d --wait` 建置 API，等資料庫、API 與 Nginx 通過健康檢查。
 2. 從 Nginx 首頁確認網頁可讀，再透過同一個連接埠呼叫 `/api/health`，確認請求確實經過 Python 到 PostgreSQL。
 3. 新增一筆部署，記下 ID。以 `down` 移除容器後重新啟動，依 ID 查回同一筆資料，就能檢查 volume 是否保留資料。測試腳本用獨立專案名稱，只清理測試專用的 volume。

@@ -1,0 +1,9 @@
+{
+  "name": "shain120-se-portfolio",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "se.4shain.dpdns.org", "custom_domain": true }],
+  "assets": { "directory": "./dist/site" },
+  "build": { "command": "node build-site.mjs" }
+}

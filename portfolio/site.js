@@ -21,9 +21,16 @@ const work = [
     "CSMA/CA 無線網路",
   ],
   [
+    4,
+    "Git 分支與 Fork",
+    "比較母專案的 main 和 testbranch，再查看自己的 Fork 如何保留獨立的修改。",
+    "git",
+    "GitHub 母專案 子專案 testbranch",
+  ],
+  [
     6,
     "DeployLog",
-    "記錄 Docker 部署，模擬部署失敗後的重試與版本回滾。",
+    "網頁示範版在瀏覽器中記錄部署、重試與回滾。完整的容器版請依 GitHub 說明啟動。",
     "box",
     "容器 PostgreSQL Nginx",
   ],
@@ -74,6 +81,11 @@ const highlights = [
     "固定裝置數量，分別用小視窗和大視窗跑一次實驗。觀察碰撞次數降低時，等待時間有沒有跟著改變。",
   ],
   [
+    "版本控制",
+    "分支和 Fork 都能讓開發者獨立修改程式，差別在哪裡？",
+    "先對照母專案的兩個分支，觀察網址中的分支名稱。再打開子專案，確認儲存庫的擁有者如何改變。",
+  ],
+  [
     "Docker",
     "用 Nginx、Python API 和 PostgreSQL 分工管理部署紀錄。",
     "試著重試一筆失敗紀錄，再查看歷史。靜態示範把操作存在瀏覽器裡，實際部署則由 API 寫入資料庫。",
@@ -104,13 +116,44 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const finder = $("finder"),
   lightbox = $("lightbox");
 const scrollBehavior = () => (reduced.matches ? "instant" : "smooth");
+const extraLinks = {
+  4: [
+    [
+      "母專案 · main",
+      "https://github.com/se-test-example1/git-example/tree/main",
+    ],
+    [
+      "母專案分支 · testbranch",
+      "https://github.com/se-test-example1/git-example/tree/testbranch",
+    ],
+    ["子專案 · Fork", "https://github.com/shain120/git-example"],
+  ],
+  6: [
+    [
+      "Docker 測試紀錄",
+      "https://github.com/shain120/_se/actions/workflows/hw6-docker.yml",
+    ],
+  ],
+  10: [["JSR 套件 · 1.0.0", "https://jsr.io/@shain120/csma-ca-lab@1.0.0"]],
+};
 const items = work.map(([n, title, desc, icon, tags], index) => {
-  const kind = n >= 12 ? "notes" : "web";
+  const kind = n === 4 || n >= 12 ? "notes" : "web";
   const week = "HW " + String(n).padStart(2, "0");
   const [topic, summary, guide] = highlights[index];
-  const page = `https://shain120.github.io/_se/hw${n}/${kind === "web" && n !== 7 ? "docs/" : ""}index.html`;
+  const base =
+    location.protocol === "file:"
+      ? "https://shain120.github.io/_se/"
+      : location.href;
+  const docs =
+    location.hostname === "se.4shain.dpdns.org"
+      ? ""
+      : kind === "web" && n !== 7
+        ? "docs/"
+        : "";
+  const page = new URL(`hw${n}/${docs}`, base).href;
   const source = "https://github.com/shain120/_se/tree/main/hw" + n;
-  const preview = `portfolio/previews/hw${n}.jpg`;
+  const preview =
+    n === 4 ? "portfolio/branches.svg" : `portfolio/previews/hw${n}.jpg`;
   const card = document.createElement("article");
   card.className = "capsule";
   card.innerHTML = `<h3><button class="trigger" aria-expanded="false" aria-controls="work-${n}">
@@ -121,6 +164,7 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
  <div class="copy"><h4>${summary}</h4><p>${desc}</p>
  <details><summary>講解提示</summary><p>${guide}</p></details>
  <div class="links">
+ ${(extraLinks[n] || []).map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener"><b>${label}<svg><use href="#out"/></svg></b><small>${url.slice(8)}</small></a>`).join("")}
  <a href="${page}" target="_blank" rel="noopener"><b>${kind === "notes" ? "閱讀筆記" : "開啟網頁"}<svg><use href="#out"/></svg></b><small>${page.slice(8)}</small></a>
  <a href="${source}" target="_blank" rel="noopener"><b>查看 GitHub 原始檔<svg><use href="#out"/></svg></b><small>${source.slice(8)}</small></a></div></div>
  <button class="preview" aria-label="放大${title}截圖" aria-haspopup="dialog"><img loading="lazy" width="1280" height="800" src="${preview}" alt="${title} 網頁截圖"><span class="glass circle"><svg viewBox="0 0 24 24"><use href="#lens"/><path d="M6.5 10h7M10 6.5v7"/></svg></span></button>

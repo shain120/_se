@@ -1,5 +1,7 @@
 # WiFi Lab · csma-ca-lab
 
+[在 JSR 查看 @shain120/csma-ca-lab 1.0.0](https://jsr.io/@shain120/csma-ca-lab@1.0.0)
+
 用動畫觀察 Wi-Fi 裝置如何競爭同一個通道。套件提供 CSMA/CA 模擬核心、TypeScript 型別宣告，以及可在本機執行的網頁與命令列工具。使用 Node.js 18 以上，無第三方執行依賴。
 
 ## 執行網頁

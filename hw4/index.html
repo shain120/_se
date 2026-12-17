@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Git 分支與 Fork · shain120</title>
+    <link rel="stylesheet" href="../portfolio/notes.css?v=3" />
+  </head>
+  <body>
+    <nav>
+      <a href="../index.html#collection">‹ 作業集</a
+      ><a href="https://github.com/shain120/_se/tree/main/hw4">GitHub ↗</a>
+    </nav>
+    <main>
+      <p class="kicker">HW 04 · 版本控制</p>
+      <h1>Git 分支與 Fork</h1>
+      <img
+        src="../portfolio/branches.svg"
+        alt="母專案內有 main 與 testbranch，另有 shain120 帳號下的 Fork"
+        width="100%"
+      />
+      <h2>從網址看出差別</h2>
+      <p>
+        在同一個儲存庫中切換分支，改變的是 <code>tree/</code> 後方的名稱。Fork
+        另有自己的擁有者和遠端網址。
+      </p>
+      <ul>
+        <li>
+          <a href="https://github.com/se-test-example1/git-example/tree/main"
+            >母專案 · main</a
+          >
+        </li>
+        <li>
+          <a
+            href="https://github.com/se-test-example1/git-example/tree/testbranch"
+            >母專案分支 · testbranch</a
+          >
+        </li>
+        <li>
+          <a href="https://github.com/shain120/git-example"
+            >子專案 · shain120/git-example</a
+          >
+        </li>
+      </ul>
+      <h2>比較提交與檔案</h2>
+      <pre><code>git clone https://github.com/shain120/git-example.git
+cd git-example
+git remote add upstream https://github.com/se-test-example1/git-example.git
+git fetch upstream
+git log --oneline --left-right upstream/main...upstream/testbranch
+git diff --stat upstream/main upstream/testbranch</code></pre>
+      <p>
+        第一個比較列出各分支獨有的提交。第二個比較兩邊目前的檔案，即使歷史不同，檔案也可能相同。
+      </p>
+    </main>
+  </body>
+</html>
