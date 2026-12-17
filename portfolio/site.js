@@ -173,7 +173,7 @@ function illuminate(event) {
     const target = scrolling ? document.elementFromPoint(x, y) : event.target;
     const card =
       !reduced.matches && event.type !== "pointerleave"
-        ? target?.closest(".trigger")?.closest(".capsule")
+        ? target?.closest(".capsule")
         : null;
     if (activeCard !== card) {
       activeCard?.classList.remove("lit");
@@ -181,12 +181,12 @@ function illuminate(event) {
       card?.classList.add("lit");
     }
     if (!card) return;
-    const bounds = card.querySelector(".trigger").getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
     const ratio = (x - bounds.left) / bounds.width;
     const offset = (y - bounds.top) / bounds.height;
     const light = scrolling ? 1 - offset : ratio;
     card.style.setProperty("--light-x", light * 100 + "%");
-    card.style.setProperty("--light-y", offset * 100 + "%");
+    card.style.setProperty("--light-y", y - bounds.top + "px");
     card.style.setProperty("--lift-x", (ratio - 0.5) * 12 + "px");
   });
 }
