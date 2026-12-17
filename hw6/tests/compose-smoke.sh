@@ -10,6 +10,8 @@ cleanup(){ "${compose[@]}" logs --tail=50 || true; "${compose[@]}" down -v || tr
 trap cleanup EXIT
 "${compose[@]}" config --quiet
 "${compose[@]}" up --build -d --wait
+"${compose[@]}" ps
+curl -fsS "$BASE_URL/" | grep -q 'DeployLog'
 id=$(python3 tests/compose_smoke.py create)
 "${compose[@]}" down
 "${compose[@]}" up -d --wait

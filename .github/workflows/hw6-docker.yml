@@ -1,8 +1,18 @@
-name: DeployLog tests
-on: [push, pull_request, workflow_dispatch]
+name: HW6 Docker integration
+on:
+  push:
+    branches: [main]
+    paths: ['hw6/**', '.github/workflows/hw6-docker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: hw6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,4 +23,5 @@ jobs:
           node-version: '22'
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: node --test tests/model.test.js
+      - run: docker compose version
       - run: bash tests/compose-smoke.sh

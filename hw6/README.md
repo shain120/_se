@@ -2,6 +2,8 @@
 
 國立金門大學・現代軟體工程・第六週 Docker 使用（Issue #10）
 
+[開啟網頁示範](https://shain120.github.io/_se/hw6/docs/) · [Dockerfile](Dockerfile) · [docker-compose.yml](docker-compose.yml) · [容器測試紀錄](https://github.com/shain120/_se/actions/workflows/hw6-docker.yml)
+
 DeployLog 是一個由 Nginx、Python REST API、PostgreSQL 組成的三服務教學專案。使用者可以建立部署版本、記錄不同環境的部署結果、重試失敗紀錄、標記回滾、搜尋與匯出 CSV，並保留操作歷史。它是**部署紀錄管理器**，不是自動部署執行器，也不會控制 Docker daemon。
 
 ## 1. 兩種操作模式
@@ -36,7 +38,13 @@ Browser ── HTTP 127.0.0.1:8080 ──> web (Nginx :80)
 
 ## 3. Docker 使用操作紀錄與教學
 
-以下為可重現的操作指令，**不是聲稱已執行成功的 Docker 終端紀錄**。製作環境沒有 Docker CLI/daemon，實際容器驗證需在安裝 Docker 的電腦執行。實際測試結果見第 7 節。
+從儲存庫根目錄執行 `cd hw6`。本機驗證了 Python 的 19 項測試與 JavaScript 的 9 項測試。這台電腦沒有安裝 Docker，容器實測交給 GitHub Actions 的 Ubuntu 環境，逐步輸出見上方連結。
+
+### 驗證重點
+
+1. 用 `docker compose config --quiet` 檢查設定，再用 `up --build -d --wait` 建置 API，等資料庫、API 與 Nginx 通過健康檢查。
+2. 從 Nginx 首頁確認網頁可讀，再透過同一個連接埠呼叫 `/api/health`，確認請求確實經過 Python 到 PostgreSQL。
+3. 新增一筆部署，記下 ID。以 `down` 移除容器後重新啟動，依 ID 查回同一筆資料，就能檢查 volume 是否保留資料。測試腳本用獨立專案名稱，只清理測試專用的 volume。
 
 ### 3.1 安裝與確認
 
@@ -201,8 +209,7 @@ DeployLog/
 | Chromium 離線操作 | 7 項檢查通過 | 注入 Storage；不代表實際 localStorage 跨重整 |
 | Nginx 設定語法 | PASS | 主機 nginx -t，使用臨時外層設定；未在容器中啟動 |
 | Compose YAML 結構 | PASS | YAML parser + 服務/網路/port 結構檢查，非 `docker compose config` |
-| Docker Image build、Compose、SQL 實際交易、volume 持久化 | 未執行 | 需 Docker CLI/daemon、容器映像下載 |
-| GitHub Actions | 尚未執行 | 已提供 workflow |
+| Docker 建置、反向代理、SQL 與 volume 保存 | [查看最新執行結果](https://github.com/shain120/_se/actions/workflows/hw6-docker.yml) | [整合測試](tests/compose-smoke.sh) |
 
 重現核心測試：
 
@@ -211,7 +218,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 node --test tests/model.test.js
 ```
 
-瀏覽器測試選用 Python Playwright 與 Chromium；設定 `CHROMIUM_PATH` 指向可用瀏覽器可執行檔後 `python tests/browser_smoke.py`。它讀取離線 HTML 並使用測試用 Storage adapter，不需要 Docker。GitHub Actions 自動執行 Python、Node 和實際 Compose smoke test；尚未上傳及觸發。
+瀏覽器測試使用 Python Playwright 與 Chromium。設定 `CHROMIUM_PATH` 指向瀏覽器後執行 `python tests/browser_smoke.py`。它讀取離線 HTML 並使用測試用 Storage adapter，不需要 Docker。[GitHub Actions 工作流程](../.github/workflows/hw6-docker.yml) 在 main 更新 HW6 時執行 Python、Node 與 Compose 整合測試。
 
 ## 8. 限制與延伸
 
