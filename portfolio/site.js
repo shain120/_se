@@ -122,7 +122,7 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
  <details><summary>講解提示</summary><p>${guide}</p></details>
  <div class="links">
  <a href="${page}" target="_blank" rel="noopener"><b>${kind === "notes" ? "閱讀筆記" : "開啟網頁"}<svg><use href="#out"/></svg></b><small>${page.slice(8)}</small></a>
- <a href="${source}" target="_blank" rel="noopener"><b>GitHub 原始檔<svg><use href="#out"/></svg></b><small>${source.slice(8)}</small></a></div></div>
+ <a href="${source}" target="_blank" rel="noopener"><b>查看 GitHub 原始檔<svg><use href="#out"/></svg></b><small>${source.slice(8)}</small></a></div></div>
  <button class="preview" aria-label="放大${title}截圖" aria-haspopup="dialog"><img loading="lazy" width="1280" height="800" src="${preview}" alt="${title} 網頁截圖"><span class="glass circle"><svg viewBox="0 0 24 24"><use href="#lens"/><path d="M6.5 10h7M10 6.5v7"/></svg></span></button>
  </div></div></div>`;
   $("projects").append(card);
@@ -139,7 +139,7 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
     lightbox.showModal();
   };
   const result = document.createElement("button");
-  result.innerHTML = `<span>${week}</span>${title}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg>`;
+  result.innerHTML = `<img src="portfolio/${icon}.svg" alt=""><span>${week}</span>${title}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg>`;
   $("results").append(result);
   const showWork = () => {
     if (finder.open) finder.close();
@@ -159,24 +159,186 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
     text: `${title} ${desc} ${tags} ${topic} ${summary}`.toLowerCase(),
   };
 });
-const stage = document.querySelector(".stage");
-const hero = document.querySelector(".hero");
-let pending = false;
-function onScroll() {
-  if (pending) return;
-  pending = true;
-  requestAnimationFrame(() => {
-    pending = false;
-    const progress = reduced.matches
-      ? 0
-      : Math.min(1, Math.max(0, scrollY / hero.offsetHeight));
-    stage.style.setProperty("--progress", progress.toFixed(3));
+
+// Move a single reflection. The backdrop and the layout of the list stay fixed.
+const projects = $("projects");
+let activeCard = null;
+let lightFrame;
+function illuminate(event) {
+  cancelAnimationFrame(lightFrame);
+  lightFrame = requestAnimationFrame(() => {
+    const scrolling = event.type === "scroll";
+    const x = scrolling ? innerWidth / 2 : event.clientX;
+    const y = scrolling ? innerHeight / 2 : event.clientY;
+    const target = scrolling ? document.elementFromPoint(x, y) : event.target;
+    const card =
+      !reduced.matches && event.type !== "pointerleave"
+        ? target?.closest(".trigger")?.closest(".capsule")
+        : null;
+    if (activeCard !== card) {
+      activeCard?.classList.remove("lit");
+      activeCard = card;
+      card?.classList.add("lit");
+    }
+    if (!card) return;
+    const bounds = card.querySelector(".trigger").getBoundingClientRect();
+    const ratio = (x - bounds.left) / bounds.width;
+    const offset = (y - bounds.top) / bounds.height;
+    const light = scrolling ? 1 - offset : ratio;
+    card.style.setProperty("--light-x", light * 100 + "%");
+    card.style.setProperty("--light-y", offset * 100 + "%");
+    card.style.setProperty("--lift-x", (ratio - 0.5) * 12 + "px");
   });
 }
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll);
-reduced.addEventListener("change", onScroll);
-onScroll();
+for (const type of ["pointermove", "pointerdown", "pointerleave"]) {
+  projects.addEventListener(type, illuminate, { passive: true });
+}
+window.addEventListener("scroll", illuminate, { passive: true });
+// The selector's position and velocity are in segments, independent of viewport width.
+const switcher = document.querySelector(".switcher");
+const selection = switcher.querySelector(".selection");
+const sections = [...switcher.querySelectorAll("button")];
+const last = sections.length - 1;
+const clamp = (x) => Math.max(0, Math.min(last, x));
+let position = 0,
+  velocity = 0,
+  target = 0,
+  tick = 0,
+  previousTime = 0;
+let drag,
+  dragged = false,
+  destination = null;
+
+function paint() {
+  selection.style.transform = `translate3d(${position * 100}%,0,0)`;
+  selection.style.setProperty("--sheen", 20 + position * 30 + "%");
+}
+function spring(now) {
+  // Short substeps keep the spring stable after a dropped frame.
+  let dt = Math.min(0.05, (now - previousTime) / 1000);
+  previousTime = now;
+  while (dt > 0) {
+    const step = Math.min(1 / 120, dt);
+    velocity += (625 * (target - position) - 42 * velocity) * step;
+    position += velocity * step;
+    dt -= step;
+  }
+  if (Math.abs(target - position) < 0.001 && Math.abs(velocity) < 0.02) {
+    position = target;
+    velocity = tick = 0;
+  } else tick = requestAnimationFrame(spring);
+  paint();
+}
+function selectSection(index) {
+  target = index;
+  sections.forEach((button, i) => {
+    if (i === index) button.setAttribute("aria-current", "location");
+    else button.removeAttribute("aria-current");
+  });
+  if (reduced.matches) {
+    cancelAnimationFrame(tick);
+    position = target;
+    velocity = tick = 0;
+    paint();
+  } else if (!tick && (position !== target || velocity)) {
+    previousTime = performance.now();
+    tick = requestAnimationFrame(spring);
+  }
+}
+function navigate(index) {
+  selectSection(index);
+  destination = "onscrollend" in window ? index : null;
+  const opts = { behavior: scrollBehavior() };
+  if (index === 0) window.scrollTo({ ...opts, top: 0 });
+  else $(sections[index].dataset.section).scrollIntoView(opts);
+}
+function syncSection() {
+  if (drag || destination !== null) return;
+  const bottom =
+    scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const index =
+    bottom || $("course").getBoundingClientRect().top < innerHeight * 0.4
+      ? 2
+      : $("collection").getBoundingClientRect().top < innerHeight * 0.45
+        ? 1
+        : 0;
+  if (index !== target) selectSection(index);
+}
+function followPage(event) {
+  if (event?.defaultPrevented) return;
+  destination = null;
+  syncSection();
+}
+window.addEventListener("scroll", syncSection, { passive: true });
+for (const type of ["scrollend", "wheel", "touchstart", "keydown", "resize"]) {
+  window.addEventListener(type, followPage, { passive: true });
+}
+syncSection();
+
+sections.forEach((button, index) => {
+  button.onclick = (e) => {
+    if (!dragged || e.detail === 0) navigate(index);
+  };
+  button.onkeydown = (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const next = clamp(index + (event.key === "ArrowRight" ? 1 : -1));
+    sections[next].focus({ preventScroll: true });
+    navigate(next);
+  };
+});
+switcher.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  dragged = false;
+  if (reduced.matches) return;
+  e.target.setPointerCapture(e.pointerId);
+  drag = {
+    id: e.pointerId,
+    start: e.clientX,
+    x: e.clientX,
+    time: e.timeStamp,
+    width: selection.offsetWidth,
+  };
+};
+switcher.onpointermove = (e) => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.start;
+  if (!dragged && Math.abs(dx) < 4) return;
+  if (!dragged) {
+    cancelAnimationFrame(tick);
+    tick = 0;
+    drag.origin = position;
+    dragged = true;
+  }
+  const raw = drag.origin + dx / drag.width;
+  position = clamp(raw) + 0.08 * Math.tanh(raw - clamp(raw));
+  const speed =
+    (((e.clientX - drag.x) / drag.width) * 1000) /
+    Math.max(8, e.timeStamp - drag.time);
+  velocity = 0.6 * velocity + 0.4 * Math.max(-8, Math.min(8, speed));
+  drag.x = e.clientX;
+  drag.time = e.timeStamp;
+  paint();
+};
+switcher.onpointerup =
+  switcher.onpointercancel =
+  switcher.onlostpointercapture =
+    (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const held = e.timeStamp - drag.time > 80;
+      drag = null;
+      if (!dragged) return;
+      if (held) velocity = 0;
+      if (e.type === "pointerup")
+        navigate(Math.round(clamp(position + velocity * 0.07)));
+      else selectSection(target);
+    };
+reduced.addEventListener("change", () => {
+  drag = null;
+  selectSection(target);
+  activeCard?.classList.remove("lit");
+  activeCard = null;
+});
 for (const panel of [finder, lightbox]) {
   panel.querySelector(".close").onclick = () => panel.close();
   panel.onclick = (e) => {
@@ -184,22 +346,14 @@ for (const panel of [finder, lightbox]) {
   };
 }
 function filter(kind) {
-  for (const b of document.querySelectorAll("[data-filter]"))
-    b.setAttribute("aria-pressed", String(b.dataset.filter === kind));
+  $("kind").value = kind;
   for (const item of items)
     item.card.hidden = kind !== "all" && kind !== item.kind;
+  followPage();
 }
-for (const b of document.querySelectorAll("[data-filter]"))
-  b.onclick = () => filter(b.dataset.filter);
-for (const b of document.querySelectorAll("[data-tab]"))
-  b.onclick = () => {
-    filter(b.dataset.tab);
-    document
-      .querySelector(".collection")
-      .scrollIntoView({ behavior: scrollBehavior() });
-  };
-$("home").onclick = $("top").onclick = () =>
-  scrollTo({ top: 0, behavior: scrollBehavior() });
+$("kind").onchange = (e) => filter(e.target.value);
+$("home").onclick = $("top").onclick = () => navigate(0);
+document.querySelector(".browse").onclick = () => navigate(1);
 $("q").oninput = () => {
   const q = $("q").value.toLowerCase().trim();
   const n = q.match(/^(?:hw|第)?\s*(\d+)\s*週?$/);
@@ -207,7 +361,9 @@ $("q").oninput = () => {
     item.result.hidden = n
       ? item.n !== Number(n[1])
       : !q.split(/\s+/).every((s) => item.text.includes(s));
-  $("empty").hidden = items.some((i) => !i.result.hidden);
+  const count = items.filter((i) => !i.result.hidden).length;
+  $("matches").textContent = q ? `搜尋結果 · ${count} 份` : "全部作業";
+  $("empty").hidden = count > 0;
 };
 $("search").onclick = () => {
   $("q").value = "";
