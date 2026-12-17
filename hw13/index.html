@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 週習題：使用 AI 與 minilib 學習 Lean 數學證明 · shain120</title>
+<link rel="stylesheet" href="../portfolio/notes.css">
+</head>
+<body>
+<nav><a href="../index.html">‹ 作業集</a><a href="https://github.com/shain120/_se/tree/main/hw13">GitHub ↗</a></nav>
+<main>
+<p class="kicker">HW 13 · 學習筆記</p>
+<h1 id="第-13-週習題使用-ai-與-minilib-學習-lean-數學證明">第 13 週習題：使用 AI 與 minilib 學習 Lean 數學證明</h1>
+<h2 id="一學習目標">一、學習目標</h2>
+<p>這次作業以 minilib 的命題邏輯模組 <code>Minilib.Logic</code> 為教材，透過 ChatGPT 協助理解德摩根律（De Morgan's law）的 Lean 證明，並將較精簡的原始證明改寫成容易逐步閱讀的 tactic 版本。</p>
+<p>Lean 是一個程式語言，也是一個形式化證明工具。它可以把數學命題寫成型別，並檢查是否有符合該型別的證明。minilib 是以 Lean 4 核心為基礎的小型數學函式庫，不依賴 Mathlib。</p>
+<h2 id="二我學習的定理德摩根律析取版">二、我學習的定理：德摩根律（析取版）</h2>
+<p>來源：<a href="https://github.com/ccc-lean/lean-minilib/blob/main/Minilib/Logic.lean">Minilib/Logic.lean</a>，定理名稱為 <code>Minilib.demorgan_or</code>。</p>
+<p>數學命題：</p>
+<p class="equation">¬(P ∨ Q) ⇔ (¬P ∧ ¬Q)</p>
+
+<p>意思是「P 或 Q 不成立」等價於「P 不成立而且 Q 不成立」。這裡的「或」是包含式的或：至少一個成立即可。</p>
+<p>例如，如果「今天下雨或下雪」是假的，就代表今天沒有下雨，也沒有下雪；反過來，如果今天既沒下雨也沒下雪，那麼「今天下雨或下雪」也一定是假的。</p>
+<p>要證明等價關係，必須證明兩個方向：</p>
+<ol>
+<li>假設 ¬(P ∨ Q)，推得 ¬P ∧ ¬Q。</li>
+<li>假設 ¬P ∧ ¬Q，推得 ¬(P ∨ Q)。</li>
+</ol>
+<h2 id="三lean-證明程式碼">三、Lean 證明程式碼</h2>
+<p>minilib 的原始定理已經提供此命題的證明。本次將它改寫成以下較容易閱讀的版本，並用不同的名稱避免與函式庫衝突。</p>
+<pre><code class="language-lean">import Minilib.Logic
+
+theorem week13_demorgan_or (p q : Prop) :
+    ¬ (p ∨ q) ↔ ¬ p ∧ ¬ q := by
+  constructor
+  · intro h
+    constructor
+    · intro hp
+      exact h (Or.inl hp)
+    · intro hq
+      exact h (Or.inr hq)
+  · intro h
+    intro hpq
+    cases hpq with
+    | inl hp =&gt; exact h.left hp
+    | inr hq =&gt; exact h.right hq
+</code></pre>
+<h3 id="lean-語法">Lean 語法</h3>
+<table>
+<thead>
+<tr>
+<th>語法</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Prop</code></td>
+<td>命題的型別</td>
+</tr>
+<tr>
+<td><code>¬ p</code></td>
+<td>否定 p，等同於 <code>p → False</code></td>
+</tr>
+<tr>
+<td><code>p ∨ q</code></td>
+<td>p 或 q（析取）</td>
+</tr>
+<tr>
+<td><code>p ∧ q</code></td>
+<td>p 且 q（合取）</td>
+</tr>
+<tr>
+<td><code>↔</code></td>
+<td>若且唯若，要證明兩個方向</td>
+</tr>
+<tr>
+<td><code>by</code></td>
+<td>開始使用證明策略</td>
+</tr>
+<tr>
+<td><code>constructor</code></td>
+<td>將等價或合取的證明拆成兩個子目標</td>
+</tr>
+<tr>
+<td><code>intro</code></td>
+<td>將前提引入目前的證明環境</td>
+</tr>
+<tr>
+<td><code>Or.inl</code>、<code>Or.inr</code></td>
+<td>由左側或右側的證明建構析取</td>
+</tr>
+<tr>
+<td><code>cases</code></td>
+<td>根據可能的建構方式分類討論</td>
+</tr>
+<tr>
+<td><code>h.left</code>、<code>h.right</code></td>
+<td>取出合取證明的左、右部分</td>
+</tr>
+<tr>
+<td><code>exact</code></td>
+<td>提供符合目前目標型別的證明</td>
+</tr>
+</tbody>
+</table>
+<h2 id="四為什麼這樣就能證明">四、為什麼這樣就能證明？</h2>
+<h3 id="方向一從-p--q-推出-p--q">方向一：從 ¬(p ∨ q) 推出 ¬p ∧ ¬q</h3>
+<p>執行第一個 <code>constructor</code> 後，等價命題被拆成正向與反向兩個目標。</p>
+<p>進入第一個方向時，<code>intro h</code> 表示假設 <code>h : ¬ (p ∨ q)</code>。此時要證明的是 <code>¬ p ∧ ¬ q</code>，因此再執行一次 <code>constructor</code>，將目標分成兩部分。</p>
+<ul>
+<li>證明 <code>¬ p</code>：假設 <code>hp : p</code>，則 <code>Or.inl hp</code> 提供了 <code>p ∨ q</code> 的證明。然而 h 表示一旦有 <code>p ∨ q</code> 就會推出 <code>False</code>。所以 <code>h (Or.inl hp)</code> 正好是一個矛盾，證明了 <code>¬ p</code>。</li>
+<li>證明 <code>¬ q</code>：同樣地，假設 <code>hq : q</code>，利用 <code>Or.inr hq</code> 得到 <code>p ∨ q</code>，再用 h 得出矛盾。</li>
+</ul>
+<p>兩個否定命題都已證明，因此它們的合取也成立。</p>
+<h3 id="方向二從-p--q-推出-p--q">方向二：從 ¬p ∧ ¬q 推出 ¬(p ∨ q)</h3>
+<p><code>intro h</code> 假設 <code>h : ¬ p ∧ ¬ q</code>。要證明否定命題，就再假設 <code>hpq : p ∨ q</code>，把目標變成 <code>False</code>。</p>
+<p><code>cases hpq with</code> 將 p 或 q 的證明分成兩種可能：</p>
+<table>
+<thead>
+<tr>
+<th>情況</th>
+<th>已知條件</th>
+<th>如何得到矛盾</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inl hp</code></td>
+<td><code>hp : p</code></td>
+<td><code>h.left hp</code>，因為 h.left 是 ¬p</td>
+</tr>
+<tr>
+<td><code>inr hq</code></td>
+<td><code>hq : q</code></td>
+<td><code>h.right hq</code>，因為 h.right 是 ¬q</td>
+</tr>
+</tbody>
+</table>
+<p>兩個分支都導出 False，而且析取的證明只會由這兩種建構方式產生，所以沒有其他情況需要處理。即使 p 和 q 同時成立，也不會漏掉該情況。</p>
+<h3 id="為什麼證明結束">為什麼證明結束？</h3>
+<p>Lean 的 tactic 會將目前的目標轉為更小的子目標，等到全部子目標都得到證明，就能形成原命題的完整證明項（proof term）。</p>
+<p>在這個例子中，正向的兩個否定證明都完成了，反向分類討論的兩個分支也都完成了，因此原本的雙向等價關係成立。</p>
+<p>成功的 Lean 驗證不只是將幾個例子代入測試，而是由 Lean 的核心（kernel）檢查證明項是否符合定理所宣告的型別。證明必須使用有效的推理規則，不能把尚未證明的內容當成已證明的結果。此證明不需要排中律，也沒有使用 <code>sorry</code>。</p>
+<p>這也提醒我：沒有紅色錯誤不一定代表沒有依賴未證明的假設（例如 <code>sorry</code> 可能只是警告）。可以利用 <code>#print axioms</code> 檢查定理依賴的公理，並確認沒有 <code>sorryAx</code>。</p>
+<h2 id="五使用-minilib-的原始定理">五、使用 minilib 的原始定理</h2>
+<p>閱讀原始定理後，也可以直接引用已經證明的結果：</p>
+<pre><code class="language-lean">example (p q : Prop) : ¬ (p ∨ q) ↔ ¬ p ∧ ¬ q := by
+  exact Minilib.demorgan_or
+
+#print axioms Minilib.demorgan_or
+#print axioms week13_demorgan_or
+</code></pre>
+<p><code>exact Minilib.demorgan_or</code> 表示使用 minilib 中已經證明的定理，不必每次從頭重寫。這和程式開發時使用經過驗證的函式庫很相似。</p>
+<h2 id="六驗證方法">六、驗證方法</h2>
+<ol>
+<li>依照 Lean 官方安裝指南 安裝 Lean 4。</li>
+<li>下載 minilib 並進入專案：</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/ccc-lean/lean-minilib.git
+cd lean-minilib
+lake build Minilib.Logic
+</code></pre>
+<ol start="3">
+<li>將隨附的 <code>Week13.lean</code> 放入 minilib 專案根目錄。</li>
+<li>使用 VS Code 的 Lean 4 擴充套件查看 Infoview，或在終端機執行：</li>
+</ol>
+<pre><code class="language-bash">lake env lean Week13.lean
+</code></pre>
+<ol start="5">
+<li>檢查是否有錯誤、未完成的目標或 <code>sorryAx</code>。正常情況下，所有證明目標應完成。</li>
+</ol>
+<p>如果尚未安裝 Lean，也可以使用 Lean 4 線上編輯器，將第三節的程式碼中第一行 <code>import Minilib.Logic</code> 移除，只執行自行改寫的定理；這個定理只需要 Lean 核心即可表達。但引用 minilib 原始定理的部分仍需在 minilib 專案中執行。</p>
+<p>驗證狀態：已比對 minilib 原始碼，並逐步檢查推理；此次 AI 協作環境未安裝 Lean，尚未實際編譯。以上為可自行執行的驗證步驟。</p>
+<h2 id="七ai-輔助學習心得">七、AI 輔助學習心得</h2>
+<p>這次透過 AI 將 minilib 中較簡短的證明拆解成一步一步的 tactic，也讓我理解 Lean 並不是直接猜測命題對不對，而是要求我們從已知條件建立完整的證明。</p>
+<p>原本在數學課上看到德摩根律，可能只記得公式或利用真值表判斷。透過這個例子，可以理解為什麼證明等價命題必須處理兩個方向，以及為什麼分類討論中的每個分支都需要完成。</p>
+<p>對我來說，Lean 的特色是可以像寫程式一樣撰寫數學推理。如果某一步所提供的證明不符合目標，Lean 就可以指出問題。AI 可以協助解釋與改寫程式碼，但最後仍應以 Lean 的實際檢查結果為準。</p>
+<h2 id="參考資料">參考資料</h2>
+<ul>
+<li><a href="https://github.com/ccc115a/_se/issues/21">第 13 週作業 Issue #21</a></li>
+<li><a href="https://github.com/ccc-lean/lean-minilib/">lean-minilib GitHub 專案</a></li>
+<li><a href="https://github.com/ccc-lean/lean-minilib/blob/main/Minilib/Logic.lean">Minilib.Logic 原始程式碼</a></li>
+<li><a href="https://ccc-lean.github.io/lean-minilib-books/book/html/Logic.html">mini-lean-lib 教學：Logic</a></li>
+<li>AI 工具：OpenAI ChatGPT（協助閱讀定理、拆解證明並說明每個 tactic）。</li>
+</ul>
+</main>
+</body>
+</html>

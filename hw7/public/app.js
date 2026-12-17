@@ -6,6 +6,7 @@ const empty = document.querySelector('#empty');
 const message = document.querySelector('#message');
 
 async function api(path, options) {
+  if (window.pagesTasks) return window.pagesTasks(path, options);
   const response = await fetch(path, options);
   if (response.status === 204) return;
   const data = await response.json();

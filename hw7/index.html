@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>今日任務</title>
+    <link rel="stylesheet" href="./public/style.css" />
+    <link rel="stylesheet" href="../portfolio/notes.css" />
+    <script src="./pages.js" defer></script>
+    <script src="./public/app.js" defer></script>
+  </head>
+  <body class="tasks">
+    <main class="board">
+      <nav>
+        <a href="../index.html">‹ 作業集</a
+        ><a href="https://github.com/shain120/_se/tree/main/hw7">GitHub ↗</a>
+      </nav>
+      <h1>今日任務<span class="dot">.</span></h1>
+      <p class="intro">GitHub Pages 靜態版，清單只保存在目前的瀏覽器。</p>
+      <form id="task-form">
+        <label for="title">新增任務</label>
+        <div class="form-row">
+          <input
+            id="title"
+            name="title"
+            maxlength="100"
+            placeholder="例如：完成軟體工程作業"
+            required
+            autocomplete="off"
+          />
+          <button type="submit">新增</button>
+        </div>
+      </form>
+      <p id="message" role="alert" hidden></p>
+      <section aria-labelledby="list-heading">
+        <div class="list-heading">
+          <h2 id="list-heading">我的清單</h2>
+          <span id="count">0 / 0 已完成</span>
+        </div>
+        <ul id="tasks"></ul>
+        <p id="empty">目前沒有任務。新增第一件事吧！</p>
+      </section>
+    </main>
+  </body>
+</html>

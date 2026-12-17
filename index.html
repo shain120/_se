@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090a10" />
+    <meta
+      name="description"
+      content="shain120 在國立金門大學的現代軟體工程作業集。從 HTTP 請求、WiFi 封包傳輸到 AI Agent 與 Lean 證明。"
+    />
+    <title>現代軟體工程 · shain120</title>
+    <link rel="icon" href="portfolio/mark.svg" />
+    <link rel="stylesheet" href="portfolio/site.css" />
+
+    <script src="portfolio/site.js" defer></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="out" viewBox="0 0 20 20">
+        <path d="M4 16 16 4M5 4h11v11" />
+      </symbol>
+      <symbol id="cross" viewBox="0 0 20 20">
+        <path d="m4 4 12 12M16 4 4 16" />
+      </symbol>
+      <symbol id="lens" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7.5" />
+        <path d="m16 16 6 6" />
+      </symbol>
+    </svg>
+    <header class="glass">
+      <button id="home" aria-label="shain120 回到頂端">
+        <svg viewBox="0 0 32 24">
+          <path
+            d="m9 5-7 7 7 7M23 5l7 7-7 7M19 2l-6 20"
+            stroke-width="2.6"
+          /></svg
+        >shain120
+      </button>
+      <nav aria-label="網站導覽">
+        <button data-tab="all">全部作業</button
+        ><button data-tab="web">網頁實作</button
+        ><button data-tab="notes">學習筆記</button>
+      </nav>
+      <div class="tools">
+        <a
+          href="https://github.com/shain120/_se"
+          aria-label="在 GitHub 查看課程儲存庫"
+          target="_blank"
+          rel="noopener"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.17c-3.24.71-3.93-1.36-3.93-1.36-.53-1.35-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.74 1.28 3.4.98.1-.76.4-1.28.74-1.58-2.59-.3-5.31-1.3-5.31-5.76 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.12-3.09 0 0 .97-.31 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.23-1.51 3.2-1.2 3.2-1.2.64 1.61.24 2.8.12 3.09.75.81 1.2 1.86 1.2 3.13 0 4.47-2.73 5.46-5.32 5.75.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+            /></svg
+          ><span>GitHub</span></a
+        >
+        <button id="search" aria-label="搜尋作業" aria-haspopup="dialog">
+          <svg><use href="#lens" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-copy">
+          <p class="term">115 學年度上學期 · 期末成果展示</p>
+          <h1 id="title">現代軟體工程</h1>
+          <p class="school">國立金門大學<span>資訊工程學系</span></p>
+          <button class="browse glass" data-tab="all">
+            瀏覽作業集<svg viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" /></svg>
+          </button>
+        </div>
+        <div class="stage" role="group" aria-label="精選作業預覽">
+          <button class="window left" data-work="3" aria-label="展開 WiFi Lab">
+            <span class="chrome"
+              ><i></i><i></i><i></i><span>WiFi Lab</span></span
+            ><img
+              src="portfolio/previews/hw3.jpg"
+              alt=""
+              width="1280"
+              height="800"
+            />
+          </button>
+          <button
+            class="window right"
+            data-work="6"
+            aria-label="展開 DeployLog"
+          >
+            <span class="chrome"
+              ><i></i><i></i><i></i><span>DeployLog</span></span
+            ><img
+              src="portfolio/previews/hw6.jpg"
+              alt=""
+              width="1280"
+              height="800"
+            />
+          </button>
+          <button
+            class="window center"
+            data-work="10"
+            aria-label="展開 WiFi Lab 模擬器"
+          >
+            <span class="chrome"
+              ><i></i><i></i><i></i><span>WiFi Lab 模擬器</span></span
+            ><img
+              src="portfolio/previews/hw10.jpg"
+              alt=""
+              width="1280"
+              height="800"
+            />
+          </button>
+        </div>
+      </section>
+      <section
+        class="collection wrap"
+        id="collection"
+        aria-labelledby="section-title"
+      >
+        <div class="heading">
+          <h2 id="section-title">作業集</h2>
+          <div class="tabs" role="group" aria-label="作業類型">
+            <button data-filter="all" aria-pressed="true">全部</button
+            ><button data-filter="web">網頁實作</button
+            ><button data-filter="notes">學習筆記</button>
+          </div>
+        </div>
+        <div id="projects"></div>
+        <noscript
+          ><a href="https://github.com/shain120/_se"
+            >前往 GitHub 瀏覽全部作業</a
+          ></noscript
+        >
+      </section>
+      <section class="course wrap">
+        <h2>課程資訊</h2>
+        <dl>
+          <div>
+            <dt>學期</dt>
+            <dd>115 學年度上學期</dd>
+          </div>
+          <div>
+            <dt>開課單位</dt>
+            <dd>國立金門大學 資訊工程學系</dd>
+          </div>
+          <div>
+            <dt>授課教師</dt>
+            <dd>陳鍾誠</dd>
+          </div>
+          <div>
+            <dt>作業儲存庫</dt>
+            <dd>
+              <a
+                href="https://github.com/shain120/_se"
+                target="_blank"
+                rel="noopener"
+                >shain120/_se ↗</a
+              >
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>shain120 · 現代軟體工程</span><button id="top">回到頂端 ↑</button>
+    </footer>
+    <dialog id="lightbox" aria-label="放大預覽">
+      <button class="circle glass close" aria-label="關閉預覽" autofocus>
+        <svg><use href="#cross" /></svg>
+      </button>
+      <img id="zoom" alt="" />
+    </dialog>
+    <dialog id="finder" class="glass" aria-label="搜尋作業">
+      <div class="query">
+        <svg><use href="#lens" /></svg
+        ><input
+          id="q"
+          type="search"
+          aria-label="搜尋作業"
+          placeholder="搜尋作業、週次或關鍵字"
+          autocomplete="off"
+          autofocus
+        />
+        <button class="circle close" aria-label="關閉搜尋">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+      <div id="results"></div>
+      <p id="empty" role="status" hidden>找不到相符的作業</p>
+    </dialog>
+  </body>
+</html>

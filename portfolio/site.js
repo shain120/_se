@@ -1,0 +1,236 @@
+const work = [
+  [
+    1,
+    "MiniCurl Pro",
+    "從 TCP Socket 建立連線，送出 HTTP/1.1 請求，查看伺服器回傳的標頭與內容。",
+    "terminal",
+    "Python TLS HTTP 網路",
+  ],
+  [
+    2,
+    "NQU Campus Hub",
+    "切換學生、教師和管理員的身分，體驗選課與成績管理。",
+    "campus",
+    "校務系統 大學",
+  ],
+  [
+    3,
+    "WiFi Lab",
+    "調整競爭視窗，觀察多台裝置如何等待、傳送封包，並在碰撞後重新嘗試。",
+    "wifi",
+    "CSMA/CA 無線網路",
+  ],
+  [
+    6,
+    "DeployLog",
+    "記錄 Docker 部署，模擬部署失敗後的重試與版本回滾。",
+    "box",
+    "容器 PostgreSQL Nginx",
+  ],
+  [
+    7,
+    "今日任務",
+    "新增、完成或刪除任務。這個靜態版本會將清單儲存在目前的瀏覽器。",
+    "tasks",
+    "Node.js 測試 Playwright",
+  ],
+  [
+    10,
+    "WiFi Lab 模擬器",
+    "透過封包動畫與事件重播，逐步觀察 CSMA/CA 如何協調無線傳輸。",
+    "waves",
+    "套件 JS JSR 無線網路",
+  ],
+  [
+    12,
+    "從 LLM API 到 AI Agent",
+    "用 Python 串接語言模型，從第一次 API 呼叫開始，逐步加入工具、記憶與檢索。",
+    "brain",
+    "人工智慧 RAG",
+  ],
+  [
+    13,
+    "Lean 數學證明",
+    "從德摩根律出發，對照 minilib 的原始碼，逐步拆解 Lean 4 的形式化證明。",
+    "lean",
+    "AI 邏輯",
+  ],
+];
+
+const highlights = [
+  [
+    "TCP / TLS",
+    "手動組合 HTTP 請求，再解析伺服器傳回的位元組。",
+    "先看請求行與 Host 欄位，再對照回應的狀態碼。HTTPS 會先在 TCP 連線上建立 TLS 通道。",
+  ],
+  [
+    "選課與成績",
+    "用同一份課程資料串連三種角色的操作。",
+    "先以學生身分選課，接著換到教師工作台，檢查修課名單與成績如何連動。",
+  ],
+  [
+    "CSMA/CA",
+    "比較競爭視窗大小對退避、碰撞與公平性的影響。",
+    "固定裝置數量，分別用小視窗和大視窗跑一次實驗。觀察碰撞次數降低時，等待時間有沒有跟著改變。",
+  ],
+  [
+    "Docker",
+    "用 Nginx、Python API 和 PostgreSQL 分工管理部署紀錄。",
+    "試著重試一筆失敗紀錄，再查看歷史。靜態示範把操作存在瀏覽器裡，實際部署則由 API 寫入資料庫。",
+  ],
+  [
+    "Node.js 測試",
+    "用單元、系統與端對端測試檢查同一項操作。",
+    "輸入一筆任務，勾選完成後重新整理。靜態頁用瀏覽器保留清單，原始 Node.js 版本則由伺服器管理。",
+  ],
+  [
+    "套件與重播",
+    "將無線網路模擬核心封裝成網頁和命令列都能用的套件。",
+    "從封包重播找出兩台裝置同時傳送的時刻，再看它們各自選擇的下一次退避時間。",
+  ],
+  [
+    "工具呼叫",
+    "讓模型透過工具取得資料，完成書店庫存與計價任務。",
+    "沿著書店範例看一次完整迴圈。模型提出工具呼叫，Python 執行查詢並回傳結果，再由模型組織答案。",
+  ],
+  [
+    "形式化證明",
+    "用 Lean 4 證明德摩根律，從兩個方向驗證等價關係。",
+    "先假設 P 或 Q 不成立，分別證出 P 和 Q 都不成立。反過來，再對 P 或 Q 拆成兩種情況。",
+  ],
+];
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const finder = $("finder"),
+  lightbox = $("lightbox");
+const scrollBehavior = () => (reduced.matches ? "instant" : "smooth");
+const items = work.map(([n, title, desc, icon, tags], index) => {
+  const kind = n >= 12 ? "notes" : "web";
+  const week = "HW " + String(n).padStart(2, "0");
+  const [topic, summary, guide] = highlights[index];
+  const page = `https://shain120.github.io/_se/hw${n}/${kind === "web" && n !== 7 ? "docs/" : ""}index.html`;
+  const source = "https://github.com/shain120/_se/tree/main/hw" + n;
+  const preview = `portfolio/previews/hw${n}.jpg`;
+  const card = document.createElement("article");
+  card.className = "capsule";
+  card.innerHTML = `<h3><button class="trigger" aria-expanded="false" aria-controls="work-${n}">
+ <img alt="" src="portfolio/${icon}.svg" width="50" height="50">
+ <span class="week">${week}</span><span class="title">${title}</span><span class="topic">${topic}</span>
+ <span class="plus" aria-hidden="true"></span></button></h3>
+ <div class="reveal" id="work-${n}" inert><div><div class="body">
+ <div class="copy"><h4>${summary}</h4><p>${desc}</p>
+ <details><summary>講解提示</summary><p>${guide}</p></details>
+ <div class="links">
+ <a href="${page}" target="_blank" rel="noopener"><b>${kind === "notes" ? "閱讀筆記" : "開啟網頁"}<svg><use href="#out"/></svg></b><small>${page.slice(8)}</small></a>
+ <a href="${source}" target="_blank" rel="noopener"><b>GitHub 原始檔<svg><use href="#out"/></svg></b><small>${source.slice(8)}</small></a></div></div>
+ <button class="preview" aria-label="放大${title}截圖" aria-haspopup="dialog"><img loading="lazy" width="1280" height="800" src="${preview}" alt="${title} 網頁截圖"><span class="glass circle"><svg viewBox="0 0 24 24"><use href="#lens"/><path d="M6.5 10h7M10 6.5v7"/></svg></span></button>
+ </div></div></div>`;
+  $("projects").append(card);
+  const trigger = card.querySelector(".trigger");
+  function expand(open) {
+    card.classList.toggle("expanded", open);
+    trigger.setAttribute("aria-expanded", String(open));
+    card.querySelector(".reveal").inert = !open;
+  }
+  trigger.onclick = () => expand(!card.classList.contains("expanded"));
+  card.querySelector(".preview").onclick = () => {
+    $("zoom").src = preview;
+    $("zoom").alt = title + " 網頁截圖";
+    lightbox.showModal();
+  };
+  const result = document.createElement("button");
+  result.innerHTML = `<span>${week}</span>${title}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg>`;
+  $("results").append(result);
+  const showWork = () => {
+    if (finder.open) finder.close();
+    filter("all");
+    expand(true);
+    trigger.focus({ preventScroll: true });
+    card.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  };
+  result.onclick = showWork;
+  const feature = document.querySelector(`[data-work="${n}"]`);
+  if (feature) feature.onclick = showWork;
+  return {
+    n,
+    kind,
+    card,
+    result,
+    text: `${title} ${desc} ${tags} ${topic} ${summary}`.toLowerCase(),
+  };
+});
+const stage = document.querySelector(".stage");
+const hero = document.querySelector(".hero");
+let pending = false;
+function onScroll() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const progress = reduced.matches
+      ? 0
+      : Math.min(1, Math.max(0, scrollY / hero.offsetHeight));
+    stage.style.setProperty("--progress", progress.toFixed(3));
+  });
+}
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll);
+reduced.addEventListener("change", onScroll);
+onScroll();
+for (const panel of [finder, lightbox]) {
+  panel.querySelector(".close").onclick = () => panel.close();
+  panel.onclick = (e) => {
+    if (e.target === panel) panel.close();
+  };
+}
+function filter(kind) {
+  for (const b of document.querySelectorAll("[data-filter]"))
+    b.setAttribute("aria-pressed", String(b.dataset.filter === kind));
+  for (const item of items)
+    item.card.hidden = kind !== "all" && kind !== item.kind;
+}
+for (const b of document.querySelectorAll("[data-filter]"))
+  b.onclick = () => filter(b.dataset.filter);
+for (const b of document.querySelectorAll("[data-tab]"))
+  b.onclick = () => {
+    filter(b.dataset.tab);
+    document
+      .querySelector(".collection")
+      .scrollIntoView({ behavior: scrollBehavior() });
+  };
+$("home").onclick = $("top").onclick = () =>
+  scrollTo({ top: 0, behavior: scrollBehavior() });
+$("q").oninput = () => {
+  const q = $("q").value.toLowerCase().trim();
+  const n = q.match(/^(?:hw|第)?\s*(\d+)\s*週?$/);
+  for (const item of items)
+    item.result.hidden = n
+      ? item.n !== Number(n[1])
+      : !q.split(/\s+/).every((s) => item.text.includes(s));
+  $("empty").hidden = items.some((i) => !i.result.hidden);
+};
+$("search").onclick = () => {
+  $("q").value = "";
+  $("q").oninput();
+  finder.showModal();
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === "k" &&
+    !lightbox.open
+  ) {
+    e.preventDefault();
+    if (!finder.open) $("search").click();
+    else $("q").focus();
+  }
+  if (
+    finder.open &&
+    e.target === $("q") &&
+    e.key === "Enter" &&
+    !e.isComposing
+  ) {
+    e.preventDefault();
+    items.find((i) => !i.result.hidden)?.result.click();
+  }
+});
