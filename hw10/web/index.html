@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WiFi Lab · CSMA/CA 模擬器</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand"><span data-icon="wifi"></span>WiFi Lab</div>
+        <nav aria-label="實驗室">
+          <button data-icon="antenna" data-view="lab" aria-current="page">
+            模擬實驗</button
+          ><button data-icon="chart" data-view="compare">視窗比較</button
+          ><button data-icon="history" data-view="history">實驗紀錄</button>
+        </nav>
+        <div id="clientList">
+          <div class="between">
+            <h3>網路裝置</h3>
+            <span id="clientsCount"></span>
+          </div>
+          <div id="clients"></div>
+        </div>
+        <div class="row">
+          <button
+            id="theme"
+            class="icon"
+            aria-label="切換深淺色"
+            title="切換深淺色"
+            data-icon="moon"
+          ></button
+          ><button
+            class="icon"
+            title="使用說明"
+            aria-label="使用說明"
+            data-dialog="guide"
+            data-icon="help"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="memoryWarning" hidden role="alert"></p>
+      <section id="lab">
+        <div class="heading">
+          <div>
+            <h1>CSMA/CA</h1>
+            <p id="summary"></p>
+          </div>
+          <div class="row">
+            <button id="save" title="儲存實驗" data-icon="bookmark">儲存</button
+            ><button
+              title="實驗設定"
+              data-dialog="settings"
+              data-icon="settings"
+            >
+              實驗設定
+            </button>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="card visual">
+            <div class="stage">
+              <svg
+                id="network"
+                role="group"
+                aria-label="無線裝置與基地台的傳輸狀態"
+              ></svg>
+            </div>
+            <div class="transport">
+              <div class="event">
+                <div id="caption"></div>
+                <span id="state"></span> · <span id="time"></span>
+              </div>
+              <div class="controls row">
+                <button
+                  id="reset"
+                  class="icon"
+                  title="重置"
+                  aria-label="重置"
+                  data-icon="reset"
+                ></button>
+                <button id="play" class="icon"></button>
+                <button
+                  id="step"
+                  class="icon"
+                  title="單步"
+                  aria-label="單步"
+                  data-icon="step"
+                ></button>
+              </div>
+              <div class="row speed">
+                <select id="speed" aria-label="播放速度">
+                  <option value=".5">0.5×</option>
+                  <option selected value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+                <button
+                  class="icon"
+                  data-dialog="batch"
+                  data-icon="fast"
+                  title="批次執行"
+                  aria-label="批次執行"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <aside class="stats">
+            <div id="metrics"></div>
+            <button
+              class="icon"
+              data-dialog="details"
+              aria-label="詳細統計"
+              title="詳細統計"
+              data-icon="info"
+            ></button>
+          </aside>
+        </div>
+        <article class="card timeline">
+          <div class="between">
+            <h2>事件時間軸 <small id="count"></small></h2>
+            <div class="legend">
+              <span class="success">傳輸成功</span
+              ><span class="collision">碰撞</span><span class="idle">空閒</span>
+            </div>
+          </div>
+          <div id="track" role="group" aria-label="最近事件"></div>
+          <div class="between foot">
+            <span id="from"></span><span id="inspect"></span
+            ><span id="to"></span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="between">
+            <h2>裝置狀態 <small id="devices"></small></h2>
+            <button id="stationCsv" class="link" data-icon="download">
+              匯出 CSV
+            </button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>裝置</th>
+                  <th>狀態</th>
+                  <th>退避計數</th>
+                  <th>競爭視窗</th>
+                  <th>重試</th>
+                  <th>成功</th>
+                  <th>碰撞</th>
+                  <th>丟棄</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="compare" hidden>
+        <div class="heading">
+          <div>
+            <h1>競爭視窗比較</h1>
+            <p id="compareSummary"></p>
+          </div>
+          <button title="實驗設定" data-dialog="settings" data-icon="settings">
+            實驗設定
+          </button>
+        </div>
+        <article class="card">
+          <form id="sweepForm" class="row">
+            <label
+              >每組事件數<input
+                id="samples"
+                value="5000"
+                type="number"
+                required
+                min="100"
+                max="50000"
+            /></label>
+            <label
+              >重複次數<input
+                id="repeats"
+                type="number"
+                min="1"
+                max="10"
+                value="3"
+                required /></label
+            ><button class="primary" id="sweepBtn">開始比較</button>
+          </form>
+          <p>
+            固定其餘參數，從設定的種子值開始逐次加一，比較各組初始競爭視窗的平均吞吐量。
+          </p>
+          <div id="chart"></div>
+        </article>
+        <article class="card" id="results" hidden>
+          <div class="between">
+            <h2>比較結果</h2>
+            <button id="sweepCsv" class="link" data-icon="download">
+              匯出 CSV
+            </button>
+          </div>
+          <p id="sweepNote"></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>CWmin</th>
+                  <th>Mbps</th>
+                  <th>標準差</th>
+                  <th>事件碰撞率</th>
+                  <th>嘗試碰撞率</th>
+                  <th>公平性</th>
+                  <th>平均丟棄</th>
+                </tr>
+              </thead>
+              <tbody id="sweepRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="history" hidden>
+        <div class="heading">
+          <div>
+            <h1>實驗紀錄</h1>
+            <p id="storage"></p>
+          </div>
+          <div class="row">
+            <button id="historyCsv" data-icon="download">匯出 CSV</button
+            ><button data-icon="trash" data-dialog="clear">清除紀錄</button>
+          </div>
+        </div>
+        <article class="card" id="records"></article>
+      </section>
+    </main>
+    <dialog id="settings">
+      <h2>實驗設定</h2>
+      <form id="config">
+        <div class="fields">
+          <label
+            >裝置數量 (STA)<input
+              type="number"
+              id="stations"
+              min="1"
+              max="100"
+              required
+          /></label>
+          <label
+            >隨機種子<input
+              type="number"
+              id="seed"
+              min="0"
+              max="4294967295"
+              required
+          /></label>
+          <label>初始視窗 (CWmin)<select id="cwMin"></select></label>
+          <label>最大視窗 (CWmax)<select id="cwMax"></select></label>
+          <label
+            >退避策略<select id="mode">
+              <option value="binary">二進位指數退避</option>
+              <option value="fixed">固定視窗</option>
+            </select></label
+          >
+          <label
+            >重傳上限<input
+              id="retryLimit"
+              type="number"
+              required
+              min="0"
+              max="15"
+          /></label>
+        </div>
+        <details>
+          <summary>進階時間與封包設定</summary>
+          <div class="fields">
+            <label
+              >時槽 (µs)<input
+                type="number"
+                id="slotUs"
+                min="1"
+                max="1000"
+                required
+            /></label>
+            <label
+              >資料量 (bytes)<input
+                type="number"
+                id="payload"
+                min="1"
+                max="100000"
+                required
+            /></label>
+            <label
+              >成功時間 (µs)<input
+                type="number"
+                id="successUs"
+                min="1"
+                max="100000"
+                required
+            /></label>
+            <label
+              >碰撞時間 (µs)<input
+                type="number"
+                id="collisionUs"
+                min="1"
+                max="100000"
+                required
+            /></label>
+          </div>
+        </details>
+        <p>
+          關閉設定會保留草稿。套用後會從第 0 次事件開始，並清空目前的視窗比較。
+        </p>
+        <button class="primary">套用並重置</button>
+        <button id="discard" type="button" class="link" hidden>
+          捨棄草稿，還原目前設定
+        </button>
+      </form>
+    </dialog>
+    <dialog id="batch">
+      <h2>批次執行</h2>
+      <form id="batchForm">
+        <label
+          >新增事件數<input
+            id="events"
+            type="number"
+            min="1"
+            max="100000"
+            required
+            value="1000"
+        /></label>
+        <p>直接計算到最後一個事件，時間軸會保留最近 60 次。</p>
+        <button class="primary">執行</button>
+      </form>
+    </dialog>
+    <dialog id="client">
+      <h2 id="stationTitle">裝置資訊</h2>
+      <dl id="stationInfo"></dl>
+    </dialog>
+    <dialog id="guide">
+      <h2>觀察無線網路競爭</h2>
+      <p>
+        這個瀏覽器會自動記住目前的設定、進度與比較結果。重新開啟時會暫停在最後一次事件。按「儲存」可另外保留一份實驗紀錄。
+      </p>
+      <p>
+        初始範例從 8 台裝置、種子 42 的第 117
+        次事件開始。按「播放」觀看，或用「單步」逐次觀察。按重置可從頭實驗。點選時間軸色塊可重播動畫，統計和裝置表會維持在目前事件。
+      </p>
+      <h3>空閒與退避</h3>
+      <p>
+        裝置從 0
+        到競爭視窗上限隨機抽取退避值。通道空閒時共同倒數，忙碌時其他裝置暫停倒數。
+      </p>
+      <h3>成功與碰撞</h3>
+      <p>
+        只有一台歸零時，藍色光束抵達基地台。多台同時歸零時，橘紅色光束碰撞。指數退避會將視窗調為
+        2 × (CW + 1) − 1，直到最大視窗。超過重傳上限就丟棄封包。
+      </p>
+      <h3>圖示與時間</h3>
+      <p>
+        動畫依事件播放，速度只影響觀看節奏。圖上的距離與傳播時間無關。裝置較多時會縮成編號或圓點，完整數值可在下方表格查看。
+      </p>
+      <p>
+        本教學模型假設單一競爭域、飽和流量和固定傳輸時間，省略實體層、隱藏節點與獨立
+        ACK 計時。
+      </p>
+    </dialog>
+    <dialog id="details">
+      <h2>詳細統計</h2>
+      <dl id="numbers"></dl>
+      <p>
+        吞吐量為成功資料位元數除以經過的微秒數。事件碰撞率以忙碌事件為分母，嘗試碰撞率以各裝置的傳送次數為分母。
+      </p>
+      <p>
+        Jain 公平性依各裝置成功封包數計算，越接近 1
+        代表分配越平均。尚無成功封包時顯示「—」。
+      </p>
+    </dialog>
+    <dialog id="clear">
+      <h2>清除所有實驗紀錄？</h2>
+      <p>這會移除此瀏覽器內的紀錄，無法復原。</p>
+      <button id="confirm" class="primary">確認清除</button>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module">
+      /* APP */
+    </script>
+  </body>
+</html>

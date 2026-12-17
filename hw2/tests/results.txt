@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: initial data and weighted average
+ok 1 - initial data and weighted average
+  ---
+  duration_ms: 4.991057
+  type: 'test'
+  ...
+# Subtest: enrollment updates credits and count
+ok 2 - enrollment updates credits and count
+  ---
+  duration_ms: 1.011153
+  type: 'test'
+  ...
+# Subtest: duplicate rejection
+ok 3 - duplicate rejection
+  ---
+  duration_ms: 0.820576
+  type: 'test'
+  ...
+# Subtest: full rejection
+ok 4 - full rejection
+  ---
+  duration_ms: 0.401654
+  type: 'test'
+  ...
+# Subtest: prerequisite rejection
+ok 5 - prerequisite rejection
+  ---
+  duration_ms: 0.193902
+  type: 'test'
+  ...
+# Subtest: schedule conflict
+ok 6 - schedule conflict
+  ---
+  duration_ms: 0.212399
+  type: 'test'
+  ...
+# Subtest: credit cap
+ok 7 - credit cap
+  ---
+  duration_ms: 0.414504
+  type: 'test'
+  ...
+# Subtest: drop without grade
+ok 8 - drop without grade
+  ---
+  duration_ms: 0.346061
+  type: 'test'
+  ...
+# Subtest: graded course cannot drop
+ok 9 - graded course cannot drop
+  ---
+  duration_ms: 0.371269
+  type: 'test'
+  ...
+# Subtest: teacher grade changes student average
+ok 10 - teacher grade changes student average
+  ---
+  duration_ms: 0.721987
+  type: 'test'
+  ...
+# Subtest: wrong teacher rejected
+ok 11 - wrong teacher rejected
+  ---
+  duration_ms: 0.239791
+  type: 'test'
+  ...
+# Subtest: student cannot grade
+ok 12 - student cannot grade
+  ---
+  duration_ms: 0.330188
+  type: 'test'
+  ...
+# Subtest: grade bounds including NaN
+ok 13 - grade bounds including NaN
+  ---
+  duration_ms: 1.199647
+  type: 'test'
+  ...
+# Subtest: not enrolled cannot grade
+ok 14 - not enrolled cannot grade
+  ---
+  duration_ms: 0.144988
+  type: 'test'
+  ...
+# Subtest: admin creates student
+ok 15 - admin creates student
+  ---
+  duration_ms: 0.305309
+  type: 'test'
+  ...
+# Subtest: duplicate student
+ok 16 - duplicate student
+  ---
+  duration_ms: 0.865334
+  type: 'test'
+  ...
+# Subtest: student cannot register
+ok 17 - student cannot register
+  ---
+  duration_ms: 0.43871
+  type: 'test'
+  ...
+# Subtest: admin creates course
+ok 18 - admin creates course
+  ---
+  duration_ms: 0.730951
+  type: 'test'
+  ...
+# Subtest: teacher conflict rejected
+ok 19 - teacher conflict rejected
+  ---
+  duration_ms: 0.299111
+  type: 'test'
+  ...
+# Subtest: room conflict rejected
+ok 20 - room conflict rejected
+  ---
+  duration_ms: 0.236105
+  type: 'test'
+  ...
+# Subtest: invalid capacity rejected
+ok 21 - invalid capacity rejected
+  ---
+  duration_ms: 0.134663
+  type: 'test'
+  ...
+# Subtest: announcement persists and audit
+ok 22 - announcement persists and audit
+  ---
+  duration_ms: 0.383918
+  type: 'test'
+  ...
+# Subtest: student cannot announce
+ok 23 - student cannot announce
+  ---
+  duration_ms: 0.145499
+  type: 'test'
+  ...
+# Subtest: no scores average null
+ok 24 - no scores average null
+  ---
+  duration_ms: 0.204859
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.134317

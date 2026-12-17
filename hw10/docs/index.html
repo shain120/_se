@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WiFi Lab · CSMA/CA 模擬器</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+  font:
+    100%/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang TC",
+    "Microsoft JhengHei",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  --bg: #f5f6f9;
+  --paper: #fff;
+  --ink: #171b25;
+  --muted: #606a7d;
+  --line: #e7e9ee;
+  --soft: #edeff3;
+  --glass: #ffffffd9;
+  --blue: #0667df;
+  --selected: #fff;
+  --ok: #079c79;
+  --bad: #df5137;
+  --shadow: 0 3px 10px #1a335706, 0 1px 3px #1829400a, 0 0 0 1px #223b590a;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #101114;
+  --paper: #1d1f24;
+  --ink: #f4f6fa;
+  --muted: #aeb6c4;
+  --line: #343740;
+  --soft: #2b2e36;
+  --glass: #1c1d23e6;
+  --blue: #6cb0ff;
+  --selected: #454952;
+  --ok: #48d8ac;
+  --bad: #ff907a;
+  --shadow: 0 0 0 1px #ffffff12;
+}
+[hidden] {
+  display: none !important;
+}
+#discard {
+  margin: 0.5rem auto 0;
+}
+#memoryWarning {
+  color: var(--bad);
+  padding: 1rem 1.5rem;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+:root {
+  --canvas: #f9fbfe;
+  --ray: #9bbada;
+  --side: clamp(13.5rem, 19vw, 17rem);
+  --line: #00000014;
+  --ink: #1d1d1f;
+  --muted: #636771;
+  --blue: #006adc;
+}
+.dark {
+  --canvas: #191e27;
+  --ray: #597097;
+  --line: #ffffff1c;
+  --ink: #f5f5f7;
+  --muted: #b8beca;
+  --blue: #69b3ff;
+}
+body {
+  color: var(--ink);
+  background: var(--paper);
+  padding-bottom: 3rem;
+  letter-spacing: -0.012em;
+}
+header {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  border-right: 1px solid var(--line);
+  background: linear-gradient(140deg, #e9edf3, #f2f3f6 52%, #e6eaf3);
+  z-index: 3;
+}
+.dark header {
+  background: linear-gradient(#222732, #181b20);
+}
+.top {
+  display: flex;
+  flex-direction: column;
+  padding: 1.8rem 0.9rem 1rem;
+  height: 100%;
+  gap: 1.5rem;
+}
+.brand,
+.between,
+.row,
+button,
+.heading,
+.legend,
+.stats {
+  display: flex;
+  align-items: center;
+}
+.between,
+.heading {
+  justify-content: space-between;
+}
+.row {
+  gap: 0.6rem;
+}
+.brand {
+  font-size: 1.4rem;
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  gap: 0.7rem;
+  padding: 0 0.7rem;
+}
+.brand span {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#57c2ff, #0274f7 54%, #0351c9);
+  box-shadow:
+    inset 0 1px 1.5px #fffc,
+    0 2px 5px #00498433;
+  border-radius: 0.64rem;
+  color: white;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.brand svg {
+  width: 1.52rem;
+  height: 1.52rem;
+  stroke-width: 2.5;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 0.7rem;
+  accent-color: var(--blue);
+}
+button,
+select,
+summary {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  background: transparent;
+  gap: 0.5rem;
+  justify-content: center;
+  min-height: 2.55rem;
+  padding: 0.5rem 0.9rem;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition:
+    transform 0.16s ease-out,
+    background-color 0.15s ease-out;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.primary {
+  background: #0074ed;
+  color: #fff;
+  font-weight: 600;
+}
+.link {
+  color: var(--blue);
+  padding: 0.4rem 0.55rem;
+}
+nav button,
+#clients button {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  margin-bottom: 0.14rem;
+}
+nav button svg {
+  color: var(--blue);
+  width: 1.25rem;
+  height: 1.25rem;
+}
+nav [aria-current] {
+  background: #0075eb;
+  color: white;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 1px 2px #3368a024;
+}
+nav [aria-current] svg {
+  color: white;
+}
+#clientList {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+#clientList .between {
+  padding: 0 0.85rem 0.45rem;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+#clientList h3 {
+  font-size: inherit;
+  margin: 0;
+}
+#clients {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#clients button {
+  font-size: 0.9rem;
+  padding: 0.4rem 0.7rem;
+}
+#clients i {
+  height: 0.46rem;
+  width: 0.46rem;
+  border-radius: 50%;
+  background: var(--dot, #97a1ae69);
+  margin-left: auto;
+}
+.top .row {
+  justify-content: space-between;
+  padding: 0.5rem 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+main {
+  margin-left: var(--side);
+}
+.heading {
+  padding: 1.35rem clamp(1.5rem, 3vw, 3rem) 0.8rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.heading button {
+  border-radius: 2rem;
+  background: var(--glass);
+  box-shadow:
+    0 2px 6px #14243a0b,
+    0 0 0 1px var(--line),
+    inset 0 1px #ffffff45;
+}
+h1 {
+  font-size: 1.54rem;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  font-weight: 680;
+}
+h2 {
+  font-size: 1.09rem;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 1rem;
+  margin-top: 1.2rem;
+}
+p {
+  color: var(--muted);
+  font-size: 0.91rem;
+  line-height: 1.6;
+  margin-top: 0.45rem;
+}
+.heading p {
+  font-size: 0.82rem;
+  margin-top: 0.2rem;
+}
+#lab {
+  background:
+    radial-gradient(
+      ellipse 80% 30rem at center 19rem,
+      #c6ddf64d,
+      transparent 80%
+    ),
+    linear-gradient(var(--canvas), var(--paper) 46rem);
+}
+.stage {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 7%, black 98%, transparent);
+}
+#network {
+  display: block;
+  margin: auto;
+  width: 100%;
+  height: clamp(410px, 55vh, 630px);
+  max-height: 57vw;
+  text-anchor: middle;
+  overflow: visible;
+}
+#network text {
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+:root {
+  --node: #fefeff;
+  --rim: #fff;
+}
+.dark {
+  --node: #333946;
+  --rim: #ffffff30;
+}
+#clients svg {
+  color: var(--muted);
+}
+#network .nodeFace {
+  filter: drop-shadow(0 2px 3px #082b5312) drop-shadow(0 6px 13px #29558612);
+  transition: transform 0.18s ease-out;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+#network .nodeFace svg {
+  stroke-width: 1.65;
+}
+#network .station {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#network .station:focus-visible {
+  outline: none;
+}
+#network .station:focus-visible circle {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+@media (hover: hover) {
+  #network .station:hover .nodeFace {
+    transform: scale(1.055);
+  }
+}
+#network .station:active .nodeFace {
+  transform: scale(0.96);
+}
+.hub {
+  filter: drop-shadow(0px 6px 7px #164d9425)
+    drop-shadow(0px 12px 22px #0576ec30);
+}
+.hub svg {
+  stroke-width: 2.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  #network .station .nodeFace {
+    transform: none !important;
+  }
+}
+.transport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  max-width: 44rem;
+  width: 93%;
+  margin: 1.2rem auto 2.1rem;
+  padding: 0.75rem 1.2rem 0.75rem 1.7rem;
+  background: var(--glass);
+  backdrop-filter: blur(25px) saturate(1.5);
+  border: 1px solid #ffffff59;
+  border-radius: 2.6rem;
+  box-shadow:
+    inset 0 1px 2px #ffffff70,
+    0 2px 5px #2937540c,
+    0 10px 35px #26467517,
+    0 0 0 1px #19284a08;
+}
+.dark .transport {
+  border-color: var(--line);
+}
+.event {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+#caption {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.legend span,
+#caption,
+td span {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.legend span:before,
+#caption:before,
+td span:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot, #abc2e7);
+  flex: none;
+}
+.success {
+  --dot: #007aff;
+}
+.collision {
+  --dot: #ff6246;
+}
+.idle {
+  --dot: #afbdcf;
+}
+.speed {
+  justify-content: flex-end;
+}
+.speed select {
+  width: auto;
+  border: none;
+  background: transparent;
+  font-size: 0.93rem;
+  font-weight: 600;
+  padding: 0.25rem;
+}
+.controls {
+  gap: 0.8rem;
+}
+#play {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+#play svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+#step svg {
+  fill: currentColor;
+}
+.stats,
+article {
+  width: min(90%, 62rem);
+  margin: auto;
+  position: relative;
+}
+#metrics {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, 1fr);
+}
+.metric {
+  text-align: center;
+  border-left: 1px solid var(--line);
+  line-height: 1.2;
+}
+.metric:first-child {
+  border: none;
+}
+.metric span,
+small {
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.metric strong {
+  font-size: clamp(1.6rem, 2.25vw, 2rem);
+  font-weight: 580;
+  display: block;
+  margin-top: 0.22rem;
+  letter-spacing: -0.04em;
+}
+small {
+  margin-left: 0.4rem;
+}
+.stats .icon {
+  position: absolute;
+  right: -1.4rem;
+  color: var(--muted);
+}
+article {
+  padding: 1.35rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+  margin-top: 1.9rem;
+}
+.legend {
+  gap: 1.15rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+#track {
+  display: flex;
+  min-height: 2.35rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+#track button {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  min-height: 2.2rem;
+  position: relative;
+}
+#track button:before {
+  content: "";
+  height: 1.15rem;
+  background: var(--dot);
+  border-radius: 1rem;
+  width: 36%;
+  min-width: 2px;
+  max-width: 6px;
+}
+#track .collision:before {
+  height: 1.65rem;
+}
+#track .idle:before {
+  height: 0.56rem;
+}
+#track button[aria-pressed] {
+  outline: 2px solid var(--ink);
+}
+.foot {
+  font-size: 0.77rem;
+  color: var(--muted);
+  text-align: center;
+  gap: 0.45rem;
+}
+.scroll {
+  overflow: auto;
+  margin-top: 0.75rem;
+}
+table {
+  border-collapse: collapse;
+  white-space: nowrap;
+  width: 100%;
+  font-size: 0.89rem;
+  text-align: right;
+}
+th,
+td {
+  padding: 0.8rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  color: var(--muted);
+  font-weight: 550;
+  background: var(--bg);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+tr:last-child td {
+  border: 0;
+}
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 1.35rem;
+  width: min(30rem, 94%);
+  padding: 1.65rem;
+  box-shadow: 0 20px 80px #0002;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #0b172b66;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  margin-bottom: 1.35rem;
+}
+.close {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  background: var(--bg);
+  border-radius: 50%;
+  width: 2.25rem;
+  min-height: 2.25rem;
+}
+dialog .primary {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+.fields,
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 550;
+  min-width: 0;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  min-height: 2.65rem;
+  background: var(--bg);
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--line);
+}
+label :is(input, select) {
+  margin-top: 0.35rem;
+}
+dd {
+  text-align: right;
+  font-weight: 600;
+}
+summary {
+  margin: 1rem 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--blue);
+}
+#sweepForm {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 0.45rem 0 1.1rem;
+}
+#sweepForm label {
+  max-width: 11rem;
+}
+.bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5rem 1fr 6rem;
+  gap: 1rem;
+  font-size: 0.86rem;
+  margin-top: 1rem;
+}
+.bar div,
+.bar i {
+  display: block;
+  height: 1rem;
+  background: var(--bg);
+  border-radius: 0.3rem;
+}
+.bar i {
+  background: var(--blue);
+}
+.bar b {
+  text-align: right;
+}
+.record {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  gap: 1rem;
+}
+.record:last-child {
+  border: 0;
+}
+#toast:not(:empty) {
+  position: fixed;
+  z-index: 5;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 1rem;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 0.8rem 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  width: max-content;
+  max-width: 90vw;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    background-color: #858e9f1c;
+  }
+  button.primary:hover,
+  nav button[aria-current]:hover {
+    background-color: #0065d8;
+  }
+}
+@media (max-width: 1050px) {
+  .transport {
+    width: 94%;
+    padding: 0.62rem 1rem;
+  }
+  .controls {
+    gap: 0.35rem;
+  }
+  #caption {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 900px) {
+  header {
+    position: sticky;
+    top: 0;
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    width: auto;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .dark header {
+    background: var(--glass);
+  }
+  main {
+    margin: 0;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+  }
+  .top .row {
+    border: 0;
+    padding: 0;
+    gap: 0.15rem;
+  }
+  #clientList {
+    display: none;
+  }
+  nav {
+    display: flex;
+    background: var(--soft);
+    padding: 3px;
+    border-radius: 2rem;
+  }
+  nav button {
+    transition: none;
+    margin: 0;
+    justify-content: center;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.81rem;
+    min-height: 2rem;
+    border-radius: 2rem;
+    white-space: nowrap;
+  }
+  nav button svg {
+    display: none;
+  }
+  nav [aria-current],
+  nav button[aria-current]:hover {
+    background: var(--selected);
+    color: var(--ink);
+    box-shadow: 0 1px 4px #0001;
+  }
+  .brand {
+    font-size: 1.1rem;
+    padding: 0;
+  }
+  .brand span {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .brand svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+@media (max-width: 680px) {
+  .top {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.35rem;
+    padding: 0.3rem 1rem 0.6rem;
+  }
+  nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  nav button {
+    padding: 0.3rem 0.15rem;
+  }
+  .heading {
+    padding: 0.95rem 1rem 0.35rem;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+  .heading .row {
+    gap: 0.5rem;
+  }
+  h1 {
+    font-size: 1.35rem;
+  }
+  .heading button {
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+    width: 2.55rem;
+    min-height: 2.55rem;
+  }
+  .heading p {
+    font-size: 0.73rem;
+  }
+  #lab {
+    background:
+      radial-gradient(ellipse 95% 22rem at 50% 17rem, #c6ddf64d, transparent),
+      linear-gradient(var(--canvas), var(--paper) 35rem);
+  }
+  .transport {
+    width: 91%;
+    grid-template-columns: 1fr auto;
+    border-radius: 1.8rem;
+    padding: 0.7rem 1rem;
+    gap: 0.5rem;
+    margin: 0.55rem auto 1.35rem;
+  }
+  .controls {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 0.06rem;
+  }
+  .speed {
+    grid-column: 1/-1;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-top: 0.2rem;
+  }
+  .speed select,
+  .speed button {
+    min-height: 2rem;
+    height: 2rem;
+  }
+  #play {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+  #metrics {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1rem;
+  }
+  .metric:nth-child(odd) {
+    border: none;
+  }
+  .stats .icon {
+    right: -0.85rem;
+  }
+  .metric strong {
+    font-size: 1.4rem;
+  }
+  .legend {
+    gap: 1rem;
+  }
+  .timeline .between:first-child {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  article {
+    margin-top: 1.2rem;
+  }
+  #sweepForm label {
+    flex: 1 1 36%;
+  }
+  #sweepForm button {
+    width: 100%;
+  }
+  .fields {
+    gap: 0.6rem;
+  }
+  dialog {
+    padding: 1.2rem;
+  }
+  .bar {
+    gap: 0.35rem;
+  }
+}
+@media (max-width: 560px) {
+  #network {
+    height: auto;
+    max-height: none;
+    aspect-ratio: 380/400;
+  }
+}
+@media (max-width: 360px) {
+  #caption {
+    font-size: 0.74rem;
+  }
+  .controls .icon {
+    width: 2.15rem;
+  }
+  .transport {
+    padding: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header,
+  .transport {
+    background: var(--paper);
+    backdrop-filter: none;
+  }
+  dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  button {
+    outline: 1px solid currentColor;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand"><span data-icon="wifi"></span>WiFi Lab</div>
+        <nav aria-label="實驗室">
+          <button data-icon="antenna" data-view="lab" aria-current="page">
+            模擬實驗</button
+          ><button data-icon="chart" data-view="compare">視窗比較</button
+          ><button data-icon="history" data-view="history">實驗紀錄</button>
+        </nav>
+        <div id="clientList">
+          <div class="between">
+            <h3>網路裝置</h3>
+            <span id="clientsCount"></span>
+          </div>
+          <div id="clients"></div>
+        </div>
+        <div class="row">
+          <button
+            id="theme"
+            class="icon"
+            aria-label="切換深淺色"
+            title="切換深淺色"
+            data-icon="moon"
+          ></button
+          ><button
+            class="icon"
+            title="使用說明"
+            aria-label="使用說明"
+            data-dialog="guide"
+            data-icon="help"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="memoryWarning" hidden role="alert"></p>
+      <section id="lab">
+        <div class="heading">
+          <div>
+            <h1>CSMA/CA</h1>
+            <p id="summary"></p>
+          </div>
+          <div class="row">
+            <button id="save" title="儲存實驗" data-icon="bookmark">儲存</button
+            ><button
+              title="實驗設定"
+              data-dialog="settings"
+              data-icon="settings"
+            >
+              實驗設定
+            </button>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="card visual">
+            <div class="stage">
+              <svg
+                id="network"
+                role="group"
+                aria-label="無線裝置與基地台的傳輸狀態"
+              ></svg>
+            </div>
+            <div class="transport">
+              <div class="event">
+                <div id="caption"></div>
+                <span id="state"></span> · <span id="time"></span>
+              </div>
+              <div class="controls row">
+                <button
+                  id="reset"
+                  class="icon"
+                  title="重置"
+                  aria-label="重置"
+                  data-icon="reset"
+                ></button>
+                <button id="play" class="icon"></button>
+                <button
+                  id="step"
+                  class="icon"
+                  title="單步"
+                  aria-label="單步"
+                  data-icon="step"
+                ></button>
+              </div>
+              <div class="row speed">
+                <select id="speed" aria-label="播放速度">
+                  <option value=".5">0.5×</option>
+                  <option selected value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+                <button
+                  class="icon"
+                  data-dialog="batch"
+                  data-icon="fast"
+                  title="批次執行"
+                  aria-label="批次執行"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <aside class="stats">
+            <div id="metrics"></div>
+            <button
+              class="icon"
+              data-dialog="details"
+              aria-label="詳細統計"
+              title="詳細統計"
+              data-icon="info"
+            ></button>
+          </aside>
+        </div>
+        <article class="card timeline">
+          <div class="between">
+            <h2>事件時間軸 <small id="count"></small></h2>
+            <div class="legend">
+              <span class="success">傳輸成功</span
+              ><span class="collision">碰撞</span><span class="idle">空閒</span>
+            </div>
+          </div>
+          <div id="track" role="group" aria-label="最近事件"></div>
+          <div class="between foot">
+            <span id="from"></span><span id="inspect"></span
+            ><span id="to"></span>
+          </div>
+        </article>
+        <article class="card">
+          <div class="between">
+            <h2>裝置狀態 <small id="devices"></small></h2>
+            <button id="stationCsv" class="link" data-icon="download">
+              匯出 CSV
+            </button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>裝置</th>
+                  <th>狀態</th>
+                  <th>退避計數</th>
+                  <th>競爭視窗</th>
+                  <th>重試</th>
+                  <th>成功</th>
+                  <th>碰撞</th>
+                  <th>丟棄</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="compare" hidden>
+        <div class="heading">
+          <div>
+            <h1>競爭視窗比較</h1>
+            <p id="compareSummary"></p>
+          </div>
+          <button title="實驗設定" data-dialog="settings" data-icon="settings">
+            實驗設定
+          </button>
+        </div>
+        <article class="card">
+          <form id="sweepForm" class="row">
+            <label
+              >每組事件數<input
+                id="samples"
+                value="5000"
+                type="number"
+                required
+                min="100"
+                max="50000"
+            /></label>
+            <label
+              >重複次數<input
+                id="repeats"
+                type="number"
+                min="1"
+                max="10"
+                value="3"
+                required /></label
+            ><button class="primary" id="sweepBtn">開始比較</button>
+          </form>
+          <p>
+            固定其餘參數，從設定的種子值開始逐次加一，比較各組初始競爭視窗的平均吞吐量。
+          </p>
+          <div id="chart"></div>
+        </article>
+        <article class="card" id="results" hidden>
+          <div class="between">
+            <h2>比較結果</h2>
+            <button id="sweepCsv" class="link" data-icon="download">
+              匯出 CSV
+            </button>
+          </div>
+          <p id="sweepNote"></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>CWmin</th>
+                  <th>Mbps</th>
+                  <th>標準差</th>
+                  <th>事件碰撞率</th>
+                  <th>嘗試碰撞率</th>
+                  <th>公平性</th>
+                  <th>平均丟棄</th>
+                </tr>
+              </thead>
+              <tbody id="sweepRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="history" hidden>
+        <div class="heading">
+          <div>
+            <h1>實驗紀錄</h1>
+            <p id="storage"></p>
+          </div>
+          <div class="row">
+            <button id="historyCsv" data-icon="download">匯出 CSV</button
+            ><button data-icon="trash" data-dialog="clear">清除紀錄</button>
+          </div>
+        </div>
+        <article class="card" id="records"></article>
+      </section>
+    </main>
+    <dialog id="settings">
+      <h2>實驗設定</h2>
+      <form id="config">
+        <div class="fields">
+          <label
+            >裝置數量 (STA)<input
+              type="number"
+              id="stations"
+              min="1"
+              max="100"
+              required
+          /></label>
+          <label
+            >隨機種子<input
+              type="number"
+              id="seed"
+              min="0"
+              max="4294967295"
+              required
+          /></label>
+          <label>初始視窗 (CWmin)<select id="cwMin"></select></label>
+          <label>最大視窗 (CWmax)<select id="cwMax"></select></label>
+          <label
+            >退避策略<select id="mode">
+              <option value="binary">二進位指數退避</option>
+              <option value="fixed">固定視窗</option>
+            </select></label
+          >
+          <label
+            >重傳上限<input
+              id="retryLimit"
+              type="number"
+              required
+              min="0"
+              max="15"
+          /></label>
+        </div>
+        <details>
+          <summary>進階時間與封包設定</summary>
+          <div class="fields">
+            <label
+              >時槽 (µs)<input
+                type="number"
+                id="slotUs"
+                min="1"
+                max="1000"
+                required
+            /></label>
+            <label
+              >資料量 (bytes)<input
+                type="number"
+                id="payload"
+                min="1"
+                max="100000"
+                required
+            /></label>
+            <label
+              >成功時間 (µs)<input
+                type="number"
+                id="successUs"
+                min="1"
+                max="100000"
+                required
+            /></label>
+            <label
+              >碰撞時間 (µs)<input
+                type="number"
+                id="collisionUs"
+                min="1"
+                max="100000"
+                required
+            /></label>
+          </div>
+        </details>
+        <p>
+          關閉設定會保留草稿。套用後會從第 0 次事件開始，並清空目前的視窗比較。
+        </p>
+        <button class="primary">套用並重置</button>
+        <button id="discard" type="button" class="link" hidden>
+          捨棄草稿，還原目前設定
+        </button>
+      </form>
+    </dialog>
+    <dialog id="batch">
+      <h2>批次執行</h2>
+      <form id="batchForm">
+        <label
+          >新增事件數<input
+            id="events"
+            type="number"
+            min="1"
+            max="100000"
+            required
+            value="1000"
+        /></label>
+        <p>直接計算到最後一個事件，時間軸會保留最近 60 次。</p>
+        <button class="primary">執行</button>
+      </form>
+    </dialog>
+    <dialog id="client">
+      <h2 id="stationTitle">裝置資訊</h2>
+      <dl id="stationInfo"></dl>
+    </dialog>
+    <dialog id="guide">
+      <h2>觀察無線網路競爭</h2>
+      <p>
+        這個瀏覽器會自動記住目前的設定、進度與比較結果。重新開啟時會暫停在最後一次事件。按「儲存」可另外保留一份實驗紀錄。
+      </p>
+      <p>
+        初始範例從 8 台裝置、種子 42 的第 117
+        次事件開始。按「播放」觀看，或用「單步」逐次觀察。按重置可從頭實驗。點選時間軸色塊可重播動畫，統計和裝置表會維持在目前事件。
+      </p>
+      <h3>空閒與退避</h3>
+      <p>
+        裝置從 0
+        到競爭視窗上限隨機抽取退避值。通道空閒時共同倒數，忙碌時其他裝置暫停倒數。
+      </p>
+      <h3>成功與碰撞</h3>
+      <p>
+        只有一台歸零時，藍色光束抵達基地台。多台同時歸零時，橘紅色光束碰撞。指數退避會將視窗調為
+        2 × (CW + 1) − 1，直到最大視窗。超過重傳上限就丟棄封包。
+      </p>
+      <h3>圖示與時間</h3>
+      <p>
+        動畫依事件播放，速度只影響觀看節奏。圖上的距離與傳播時間無關。裝置較多時會縮成編號或圓點，完整數值可在下方表格查看。
+      </p>
+      <p>
+        本教學模型假設單一競爭域、飽和流量和固定傳輸時間，省略實體層、隱藏節點與獨立
+        ACK 計時。
+      </p>
+    </dialog>
+    <dialog id="details">
+      <h2>詳細統計</h2>
+      <dl id="numbers"></dl>
+      <p>
+        吞吐量為成功資料位元數除以經過的微秒數。事件碰撞率以忙碌事件為分母，嘗試碰撞率以各裝置的傳送次數為分母。
+      </p>
+      <p>
+        Jain 公平性依各裝置成功封包數計算，越接近 1
+        代表分配越平均。尚無成功封包時顯示「—」。
+      </p>
+    </dialog>
+    <dialog id="clear">
+      <h2>清除所有實驗紀錄？</h2>
+      <p>這會移除此瀏覽器內的紀錄，無法復原。</p>
+      <button id="confirm" class="primary">確認清除</button>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module">
+      // @ts-self-types="./index.d.ts"
+// Adapted from HW3 WiFi Lab. Single contention domain, saturated traffic.
+const WINDOWS = Object.freeze([3, 7, 15, 31, 63, 127, 255, 511, 1023]);
+const DEFAULTS = Object.freeze({
+  stations: 20,
+  cwMin: 15,
+  cwMax: 1023,
+  mode: "binary",
+  retryLimit: 7,
+  slotUs: 9,
+  successUs: 300,
+  collisionUs: 300,
+  payload: 1500,
+  seed: 42,
+});
+function config(input = {}) {
+  const c = { ...DEFAULTS, ...input };
+  for (const [k, min, max] of [
+    ["stations", 1, 100],
+    ["retryLimit", 0, 15],
+    ["slotUs", 1, 1000],
+    ["successUs", 1, 100000],
+    ["collisionUs", 1, 100000],
+    ["payload", 1, 100000],
+    ["seed", 0, 4294967295],
+  ]) {
+    if (!Number.isInteger(c[k]) || c[k] < min || c[k] > max)
+      throw Error(`${k}: expected integer ${min}–${max}`);
+  }
+  if (
+    !WINDOWS.includes(c.cwMin) ||
+    !WINDOWS.includes(c.cwMax) ||
+    c.cwMin > c.cwMax
+  )
+    throw Error("CWmin / CWmax 不合法");
+  if (!["fixed", "binary"].includes(c.mode)) throw Error("Unknown mode");
+  return c;
+}
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+class Simulator {
+  constructor(input) {
+    this.c = config(input);
+    this.random = rng(this.c.seed);
+    this.stations = Array.from({ length: this.c.stations }, (_, i) => ({
+      id: i + 1,
+      cw: this.c.cwMin,
+      backoff: this.draw(this.c.cwMin),
+      retries: 0,
+      success: 0,
+      attempts: 0,
+      collisions: 0,
+      drops: 0,
+    }));
+    this.elapsed = 0;
+    this.events = 0;
+    this.idleSlots = 0;
+    this.success = 0;
+    this.collision = 0;
+    this.attempts = 0;
+    this.collidedAttempts = 0;
+    this.drops = 0;
+    this.last = { kind: "ready", ids: [], slots: 0 };
+  }
+  draw(cw) {
+    return Math.floor(this.random() * (cw + 1));
+  }
+  step() {
+    const c = this.c,
+      min = Math.min(...this.stations.map((s) => s.backoff));
+    this.events++;
+    if (min > 0) {
+      for (const s of this.stations) s.backoff -= min;
+      this.elapsed += min * c.slotUs;
+      this.idleSlots += min;
+      return (this.last = { kind: "idle", ids: [], slots: min });
+    }
+    const tx = this.stations.filter((s) => s.backoff === 0);
+    this.attempts += tx.length;
+    for (const s of tx) s.attempts++;
+    if (tx.length === 1) {
+      this.success++;
+      this.elapsed += c.successUs;
+      const s = tx[0];
+      s.success++;
+      s.retries = 0;
+      s.cw = c.cwMin;
+      s.backoff = this.draw(s.cw);
+      return (this.last = { kind: "success", ids: [s.id], slots: 0 });
+    }
+    this.collision++;
+    this.collidedAttempts += tx.length;
+    this.elapsed += c.collisionUs;
+    for (const s of tx) {
+      s.collisions++;
+      s.retries++;
+      if (s.retries > c.retryLimit) {
+        s.drops++;
+        this.drops++;
+        s.retries = 0;
+        s.cw = c.cwMin;
+      } else if (c.mode === "binary") {
+        s.cw = Math.min(c.cwMax, 2 * (s.cw + 1) - 1);
+      }
+      s.backoff = this.draw(s.cw);
+    }
+    return (this.last = {
+      kind: "collision",
+      ids: tx.map((s) => s.id),
+      slots: 0,
+    });
+  }
+  run(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 1000000)
+      throw Error("Invalid event count");
+    for (let i = 0; i < n; i++) this.step();
+    return this.stats();
+  }
+  stats() {
+    const busy = this.success + this.collision,
+      sum = this.success,
+      squares = this.stations.reduce((n, s) => n + s.success * s.success, 0);
+    return {
+      events: this.events,
+      elapsedUs: this.elapsed,
+      idleSlots: this.idleSlots,
+      success: this.success,
+      collision: this.collision,
+      attempts: this.attempts,
+      collidedAttempts: this.collidedAttempts,
+      drops: this.drops,
+      throughput: this.elapsed
+        ? (this.success * this.c.payload * 8) / this.elapsed
+        : 0,
+      collisionRate: busy ? (100 * this.collision) / busy : 0,
+      attemptCollisionRate: this.attempts
+        ? (100 * this.collidedAttempts) / this.attempts
+        : 0,
+      fairness: squares ? (sum * sum) / (this.c.stations * squares) : null,
+    };
+  }
+}
+function sweep(input, windows, events, repeats = 3) {
+  const c = config(input);
+  if (!Number.isInteger(repeats) || repeats < 1 || repeats > 20)
+    throw Error("Invalid repeats");
+  if (
+    !Array.isArray(windows) ||
+    !windows.length ||
+    windows.some((w) => !WINDOWS.includes(w) || w > c.cwMax)
+  )
+    throw Error("Invalid windows");
+  return windows.map((cw) => {
+    const runs = Array.from({ length: repeats }, (_, i) =>
+      new Simulator({ ...c, cwMin: cw, seed: (c.seed + i) >>> 0 }).run(events),
+    );
+    const avg = (k) => runs.reduce((a, b) => a + b[k], 0) / repeats;
+    const t = avg("throughput");
+    return {
+      cwMin: cw,
+      repeats,
+      events,
+      throughput: t,
+      sd: Math.sqrt(
+        runs.reduce((a, b) => a + (b.throughput - t) ** 2, 0) / repeats,
+      ),
+      collisionRate: avg("collisionRate"),
+      attemptCollisionRate: avg("attemptCollisionRate"),
+      drops: avg("drops"),
+      fairness: runs.every((r) => r.fairness !== null) ? avg("fairness") : null,
+    };
+  });
+}
+function csv(rows) {
+  if (!rows.length) return "";
+  const keys = Object.keys(rows[0]);
+  return [
+    keys.join(","),
+    ...rows.map((r) =>
+      keys
+        .map((k) => {
+          const v = r[k];
+          return v == null
+            ? ""
+            : typeof v === "number"
+              ? String(v)
+              : '"' + String(v).replace(/"/g, '""') + '"';
+        })
+        .join(","),
+    ),
+  ].join("\n");
+}
+export { WINDOWS, DEFAULTS, config, rng, Simulator, sweep, csv };
+
+const deviceType = (id) =>
+  ["laptop", "mobile", "monitor", "tablet"][(id - 1) % 4];
+
+function nodeContent(st, small, sending, kind, total) {
+  const compact = total > (small ? 10 : 12);
+  const r = compact ? (total > 24 ? 3.5 : 13) : small ? 21 : 30;
+  const size = small ? 22 : 31;
+  const fill = sending
+    ? kind === "collision"
+      ? "#ee4d31"
+      : "url(#signal)"
+    : "var(--node)";
+  const ink = sending ? "white" : "var(--ink)";
+  const badge =
+    kind === "idle"
+      ? `<g transform="translate(${r * 0.82} ${-r * 0.8})"><rect x="-15" y="-10" width="30" height="20" rx="10" fill="var(--blue)"/><text data-end="${st.backoff}" y="4" font-size="11" fill="var(--paper)">${st.backoff}</text></g>`
+      : "";
+  const body = compact
+    ? total > 24
+      ? ""
+      : `<text y="4" font-size="11" fill="${ink}">${st.id}</text>`
+    : `<g transform="translate(${-size / 2} ${-size / 2})" color="${ink}">${icon(deviceType(st.id), size)}</g>
+ <text y="${r + (small ? 16 : 21)}" font-size="${small ? 12 : 15}" stroke="var(--canvas)" stroke-width="4" paint-order="stroke" fill="${sending ? (kind === "collision" ? "var(--bad)" : "var(--blue)") : "var(--ink)"}">STA ${pad(st.id)}</text>${badge}`;
+  return `<g class="nodeFace"><circle r="${r}" fill="${fill}" stroke="var(--rim)" stroke-width="1.3"/>${body}</g>`;
+}
+
+const $ = (id) => document.getElementById(id);
+const icons = {
+  trash: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7",
+  laptop: "M4 16V6q0-1 1-1h14q1 0 1 1v10M2 18h20",
+  mobile: "M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2M11 19h2",
+  monitor: "M4 4h16q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M12 17v3m-4 0h8",
+  tablet: "M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2M10 19h4",
+  wifi: "M2 8a16 16 0 0120 0M5.5 12a10.5 10.5 0 0113 0M9 16a5 5 0 016 0M12 20h.01",
+  moon: "M20.7 14A9 9 0 0110 3.3 9 9 0 1020.7 14Z",
+  sun: "M17 12a5 5 0 11-10 0 5 5 0 0110 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
+  help: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M9 9a3 3 0 116 0c0 2-3 2-3 5M12 17h.01",
+  bookmark: "M6 21V5q0-2 2-2h8q2 0 2 2v16l-6-4Z",
+  settings:
+    "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0M17 17a2 2 0 11-4 0 2 2 0 014 0",
+  play: "M6 4L20 12 6 20Z",
+  pause: "M7 5h3v14H7zM15 5h3v14h-3z",
+  step: "M5 5l10 7-10 7ZM19 5v14",
+  fast: "M2 5l9 7-9 7ZM13 5l9 7-9 7Z",
+  reset: "M3 10a9 9 0 118 11 9 9 0 01-7-5M3 4v6h6",
+  more: "M4 12h.1M12 12h.1M20 12h.1",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+  close: "M6 6l12 12M6 18 18 6",
+  antenna:
+    "M12 12h.01M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14",
+  chart: "M4 21v-8h3v8zM11 21V8h3v13zM18 21V3h3v18z",
+  history: "M3 10a9 9 0 118 11 9 9 0 01-7-5M3 4v6h6M12 7v5l3 2",
+  info: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M12 11v6M12 7h.01",
+};
+function icon(name, size = 19) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="${["play", "pause"].includes(name) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${name === "more" ? 3.6 : 2}" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+}
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+const pad = (n) => String(n).padStart(2, "0");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const narrow = matchMedia("(max-width: 560px)");
+const network = $("network");
+const eventMs = 1200,
+  flightMs = 720;
+let motion = [];
+let counters = [];
+let countdownSlots = 0;
+function showFrame(t) {
+  for (const a of motion) a.currentTime = t;
+  const left = reduced.matches
+    ? 0
+    : Math.max(0, Math.ceil(countdownSlots * (1 - t / flightMs)));
+  for (const el of counters) {
+    const value = String(+el.dataset.end + left);
+    if (el.textContent !== value) el.textContent = value;
+  }
+}
+
+function drawNetwork(sim, t) {
+  const { kind, ids } = sim.last;
+  const small = narrow.matches;
+  const n = sim.stations.length;
+  const w = small ? 380 : 900,
+    h = small ? 400 : 480;
+  const active = kind === "collision" ? "#ff5632" : "#0081ff";
+  network.setAttribute("viewBox", `${-w / 2} ${-h / 2} ${w} ${h}`);
+  let links = "",
+    nodes = "",
+    packets = "";
+  for (const st of sim.stations) {
+    const a = ((st.id - 1) * Math.PI * 2) / n - Math.PI / 2;
+    const x = Math.cos(a) * (small ? 149 : 313),
+      y = Math.sin(a) * (small ? 146 : 171);
+    const sending = ids.includes(st.id);
+    const label = "STA " + pad(st.id);
+    if (sending) {
+      const line = `x1="${x}" y1="${y}" x2="0" y2="0"`;
+      links += `<g stroke="${active}"><line ${line} stroke-width="10" opacity=".12" filter="url(#glow)"/><line ${line} stroke-width="2.7"/><line ${line} stroke="white" opacity=".6" stroke-width="1"/></g>`;
+      if (!reduced.matches)
+        packets += `<g class="packet" pointer-events="none" data-id="${st.id}" data-x="${x}" data-y="${y}"><circle r="12" fill="${active}" opacity=".22"/><circle r="6.5" fill="white" stroke="${active}" stroke-width="3"/></g>`;
+    }
+    nodes += `<g class="station" role="button" tabindex="0" data-id="${st.id}" aria-label="查看 ${label}" transform="translate(${x} ${y})"><title>${label} · 退避 ${st.backoff} · CW ${st.cw}</title>${nodeContent(st, small, sending, kind, n)}</g>`;
+  }
+  const size = small ? 40 : 57;
+  network.innerHTML = `<defs><linearGradient id="signal" x2=".12" y2="1"><stop stop-color="#52bdff"/><stop offset=".56" stop-color="#007aff"/><stop offset="1" stop-color="#005ce5"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+ <g transform="scale(${small ? 0.75 : 1})">
+ ${[78, 111, 151, 202, 267, 348, 447].map((r, i) => `<circle r="${r}" fill="#3497ff" fill-opacity="${0.042 - i * 0.006}" stroke="var(--ray)" stroke-opacity="${0.46 - i * 0.061}"/>`).join("")}</g>
+ ${links} ${nodes}
+ <g class="hub"><circle r="${size + 6}" fill="var(--node)" stroke="var(--rim)"/><circle r="${size}" fill="url(#signal)"/>
+ <g color="white" transform="translate(${-size * 0.57} ${-size * 0.57})">${icon("wifi", size * 1.14)}</g></g>
+ <circle class="pulse" r="${size + 8}" fill="none" stroke="${active}" stroke-width="2" opacity="0"/>
+ ${packets}`;
+  countdownSlots = sim.last.slots;
+  counters = network.querySelectorAll("[data-end]");
+  motion = [];
+  if (!reduced.matches && ids.length) {
+    for (const p of network.querySelectorAll(".packet")) {
+      const { x, y } = p.dataset;
+      const a = p.animate(
+        [
+          { transform: `translate(${x}px, ${y}px)`, opacity: 1 },
+          { opacity: 1, offset: 0.9 },
+          { transform: "translate(0px, 0px)", opacity: 0 },
+        ],
+        { duration: flightMs, fill: "both" },
+      );
+      a.pause();
+      motion.push(a);
+    }
+    const ring = network.querySelector(".pulse").animate(
+      [
+        { transform: "scale(1)", opacity: 0.95 },
+        { transform: "scale(2.1)", opacity: 0 },
+      ],
+      { delay: flightMs, duration: 360, easing: "ease-out", fill: "forwards" },
+    );
+    ring.pause();
+    motion.push(ring);
+  }
+  showFrame(t);
+}
+
+const fmt = (x, n = 2) => (x == null ? "—" : x.toFixed(n));
+const num = (x) => x.toLocaleString("en-US");
+const word = {
+  idle: "通道空閒",
+  success: "傳輸成功",
+  collision: "發生碰撞",
+  ready: "等待開始",
+};
+const metrics = [
+  ["throughput", "吞吐量", "Mbps", 2],
+  ["success", "成功封包", "個", 0],
+  ["collisionRate", "事件碰撞率", "%", 2],
+  ["fairness", "Jain 公平性", "", 3],
+];
+let sim,
+  trace = [],
+  comparison = [],
+  records = [],
+  playing = false,
+  frame = eventMs,
+  stepping = false,
+  replay = null,
+  lastTick,
+  raf,
+  toastTimer;
+const storageKey = "csma-ca-lab-v1";
+const sessionKey = "csma-ca-current-v1";
+let draft = null;
+let restoring = true;
+let preference;
+let activePage = "lab";
+const fields = ["speed", "events", "samples", "repeats"];
+
+// A seed and event count reproduce the stations, PRNG and recent timeline.
+// Save the live run separately from the user's named history entries.
+function remember() {
+  if (restoring) return;
+  try {
+    const values = Object.fromEntries(fields.map((id) => [id, $(id).value]));
+    localStorage.setItem(
+      sessionKey,
+      JSON.stringify({
+        config: sim.c,
+        events: sim.events,
+        draft,
+        values,
+        preference,
+        activePage,
+        comparison,
+      }),
+    );
+    $("memoryWarning").hidden = sim.events <= 1e6;
+    if (sim.events > 1e6)
+      $("memoryWarning").textContent =
+        "超過 100 萬次事件，重開後只會保留設定。";
+  } catch {
+    $("memoryWarning").hidden = false;
+    $("memoryWarning").textContent = "瀏覽器無法儲存進度，關閉前請匯出 CSV。";
+  }
+}
+function restore() {
+  let state;
+  try {
+    const saved = JSON.parse(localStorage.getItem(sessionKey));
+    if (
+      saved &&
+      saved.config &&
+      Number.isSafeInteger(saved.events) &&
+      saved.events >= 0
+    ) {
+      config(saved.config);
+      state = saved;
+    }
+  } catch {
+    /* Storage may be disabled or contain an incomplete write. */
+  }
+  if (!state) {
+    reset({ stations: 8 }, 117);
+  } else {
+    reset(state.config, state.events <= 1e6 ? state.events : 0);
+    draft = state.draft;
+    for (const id of fields) {
+      const el = $(id);
+      const fallback = el.value;
+      el.value = state.values?.[id] ?? fallback;
+      if (!el.value || !el.validity.valid) el.value = fallback;
+    }
+    if (typeof state.preference === "boolean") theme(state.preference);
+    const data = state.comparison;
+    if (
+      Array.isArray(data) &&
+      data.length &&
+      data.length <= WINDOWS.length &&
+      data.every(
+        (row) =>
+          row &&
+          WINDOWS.includes(row.cwMin) &&
+          Number.isInteger(row.events) &&
+          Number.isInteger(row.repeats) &&
+          Object.values(row).every(
+            (v) =>
+              v === null ||
+              Number.isFinite(v) ||
+              v === "fixed" ||
+              v === "binary",
+          ) &&
+          [
+            "throughput",
+            "sd",
+            "collisionRate",
+            "attemptCollisionRate",
+            "drops",
+          ].every((k) => Number.isFinite(row[k])) &&
+          (row.fairness === null || Number.isFinite(row.fairness)),
+      )
+    ) {
+      displayComparison(data);
+    }
+    if (["compare", "history"].includes(state.activePage))
+      view(state.activePage);
+  }
+  restoring = false;
+  remember();
+}
+for (const id of fields) $(id).addEventListener("change", remember);
+function notify(message) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = message;
+  toastTimer = setTimeout(() => ($("toast").textContent = ""), 2800);
+}
+function describe(event) {
+  const { kind, ids, slots } = event;
+  if (kind === "idle") return `通道空閒 · 共同倒數 ${slots} 個時槽`;
+  if (kind === "ready") return "按播放或單步開始實驗";
+  const who =
+    ids.length > 3 ? ids.length + " 台裝置" : "STA " + ids.map(pad).join("、");
+  return who + (kind === "success" ? " 傳輸成功" : " 同時傳輸，發生碰撞");
+}
+function render() {
+  const stats = sim.stats(),
+    c = sim.c;
+  $("summary").textContent =
+    `${c.stations} 台裝置　·　CWmin ${c.cwMin}　·　${c.mode === "fixed" ? "固定視窗" : "指數退避"}　·　種子 ${c.seed}`;
+  $("compareSummary").textContent =
+    $("summary").textContent + "　·　CWmax " + c.cwMax;
+  $("time").textContent = fmt(sim.elapsed / 1000, 3) + " ms";
+  $("caption").className = sim.last.kind;
+  $("caption").textContent = describe(sim.last);
+  drawNetwork(sim, frame);
+  $("metrics").innerHTML = metrics
+    .map(
+      ([key, title, unit, d]) =>
+        `<div class="metric"><div><span>${title}</span><strong>${d ? fmt(stats[key], d) : num(stats[key])}<small>${unit}</small></strong></div></div>`,
+    )
+    .join("");
+  $("numbers").innerHTML = [
+    ["事件數", num(stats.events)],
+    ["模擬時間", fmt(stats.elapsedUs / 1000, 3) + " ms"],
+    ["空閒時槽", num(stats.idleSlots)],
+    ["碰撞事件", num(stats.collision)],
+    ["傳送嘗試", num(stats.attempts)],
+    ["嘗試碰撞率", fmt(stats.attemptCollisionRate) + "%"],
+    ["丟棄封包", num(stats.drops)],
+  ]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+    .join("");
+  $("count").textContent = num(sim.events) + " 次事件";
+  $("devices").textContent = c.stations + " STA";
+  $("from").textContent = trace.length ? "#" + num(trace[0].stats.events) : "";
+  $("to").textContent = sim.events ? "#" + num(sim.events) : "";
+  $("inspect").textContent = trace.length ? "點選色塊重播事件" : "尚無事件";
+  $("track").innerHTML = trace
+    .map(
+      ({ event, stats }, i) =>
+        `<button data-index="${i}" class="${event.kind}" aria-label="第 ${stats.events} 次，${describe(event)}"></button>`,
+    )
+    .join("");
+  $("rows").innerHTML = sim.stations
+    .map((st) => {
+      const kind = sim.last.ids.includes(st.id) ? sim.last.kind : "idle";
+      return `<tr><td>STA ${pad(st.id)}</td><td><span class="${kind}">${kind === "idle" ? (st.backoff ? "退避中" : "準備傳送") : word[kind]}</span></td>${[st.backoff, st.cw, st.retries, st.success, st.collisions, st.drops].map((n) => `<td>${n}</td>`).join("")}</tr>`;
+    })
+    .join("");
+  listClients();
+  $("save").disabled = !sim.events;
+  remember();
+}
+function advance(n = 1) {
+  if (n > 60) {
+    sim.run(n - 60);
+    trace = [];
+  }
+  for (let i = 0; i < Math.min(n, 60); i++) {
+    const event = sim.step();
+    // Keep just enough station state to replay a past event without advancing the PRNG.
+    const stations = sim.stations.map(({ id, cw, backoff }) => ({
+      id,
+      cw,
+      backoff,
+    }));
+    trace.push({ event, stats: sim.stats(), stations });
+    if (trace.length > 60) trace.shift();
+  }
+}
+function controls() {
+  $("play").innerHTML = icon(playing ? "pause" : "play", 24);
+  $("play").title = playing ? "暫停" : "播放";
+  $("play").setAttribute("aria-label", $("play").title);
+  $("state").textContent = replay
+    ? "重播 #" + num(replay.stats.events)
+    : playing
+      ? "播放中"
+      : stepping
+        ? "單步執行"
+        : "已暫停";
+  $("state").classList.toggle("live", playing);
+}
+function pause() {
+  cancelAnimationFrame(raf);
+  playing = stepping = false;
+  if (replay) {
+    replay = null;
+    $("track").querySelector("[aria-pressed]")?.removeAttribute("aria-pressed");
+    $("caption").className = sim.last.kind;
+    $("caption").textContent = describe(sim.last);
+    $("time").textContent = fmt(sim.elapsed / 1000, 3) + " ms";
+    drawNetwork(sim, frame);
+  }
+  controls();
+}
+function replayEvent(button) {
+  const item = trace[button.dataset.index];
+  if (!item) return;
+  pause();
+  replay = item;
+  button.setAttribute("aria-pressed", "true");
+  controls();
+  $("caption").className = item.event.kind;
+  $("caption").textContent = describe(item.event);
+  $("time").textContent = fmt(item.stats.elapsedUs / 1000, 3) + " ms";
+  drawNetwork({ last: item.event, stations: item.stations }, 0);
+  const startTime = performance.now();
+  const speed = Number($("speed").value);
+  function preview(now) {
+    if (replay !== item) return;
+    const t = Math.max(0, now - startTime) * speed;
+    showFrame(t);
+    if (t >= eventMs + 500) pause();
+    else raf = requestAnimationFrame(preview);
+  }
+  raf = requestAnimationFrame(preview);
+}
+function tick(now) {
+  frame += Math.max(0, now - lastTick) * Number($("speed").value);
+  lastTick = now;
+  if (frame >= eventMs) {
+    if (!playing) {
+      frame = eventMs;
+      showFrame(frame);
+      pause();
+      return;
+    }
+    advance();
+    frame = 0;
+    render();
+  } else showFrame(frame);
+  raf = requestAnimationFrame(tick);
+}
+function start(single) {
+  pause();
+  playing = !single;
+  stepping = single;
+  if (single || frame >= eventMs) {
+    advance();
+    frame = 0;
+    render();
+  }
+  controls();
+  lastTick = performance.now();
+  raf = requestAnimationFrame(tick);
+}
+function reset(c, n = 0) {
+  pause();
+  sim = new Simulator(c);
+  trace = [];
+  frame = eventMs;
+  advance(n);
+  draft = null;
+  comparison = [];
+  $("chart").replaceChildren();
+  $("results").hidden = true;
+  render();
+}
+$("play").onclick = () => (playing ? pause() : start(false));
+$("step").onclick = () => start(true);
+$("reset").onclick = () => reset(sim.c);
+for (const media of [narrow, reduced])
+  media.onchange = () => {
+    if (replay) pause();
+    else drawNetwork(sim, frame);
+  };
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pause();
+});
+function inspect(e) {
+  const item = trace[e.target.dataset.index];
+  if (item)
+    $("inspect").textContent =
+      "#" + num(item.stats.events) + " · " + describe(item.event);
+}
+for (const name of ["pointerover", "focusin"])
+  $("track").addEventListener(name, inspect);
+$("track").onclick = (e) => {
+  inspect(e);
+  replayEvent(e.target);
+};
+$("track").onpointerleave = () => {
+  $("inspect").textContent = trace.length ? "點選色塊重播事件" : "尚無事件";
+};
+function view(id) {
+  pause();
+  activePage = id;
+  remember();
+  for (const b of document.querySelectorAll("[data-view]")) {
+    $(b.dataset.view).hidden = b.dataset.view !== id;
+    if (b.dataset.view === id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll("[data-view]"))
+  b.onclick = () => view(b.dataset.view);
+function theme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  $("theme").innerHTML = icon(dark ? "sun" : "moon");
+}
+theme(matchMedia("(prefers-color-scheme:dark)").matches);
+$("theme").onclick = () => {
+  preference = !document.documentElement.classList.contains("dark");
+  theme(preference);
+  remember();
+};
+for (const id of ["cwMin", "cwMax"]) {
+  for (const w of WINDOWS) $(id).add(new Option(w, w));
+  $(id).onchange = () => {
+    $("cwMax").setCustomValidity(
+      +$("cwMin").value > +$("cwMax").value ? "最大視窗不可小於初始視窗" : "",
+    );
+  };
+}
+for (const d of document.querySelectorAll("dialog")) {
+  const close = document.createElement("button");
+  close.className = "close icon";
+  close.innerHTML = icon("close");
+  close.setAttribute("aria-label", "關閉");
+  close.onclick = () => d.close();
+  d.append(close);
+  d.setAttribute("aria-label", d.querySelector("h2").textContent);
+}
+for (const b of document.querySelectorAll("[data-dialog]"))
+  b.onclick = () => {
+    pause();
+    if (b.dataset.dialog === "settings") {
+      for (const k of Object.keys(DEFAULTS))
+        $(k).value = draft?.[k] ?? sim.c[k];
+      $("cwMax").onchange();
+      $("discard").hidden = !draft;
+    }
+    $(b.dataset.dialog).showModal();
+  };
+$("config").oninput = () => {
+  draft = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, $(k).value]));
+  $("discard").hidden = false;
+  remember();
+};
+$("discard").onclick = () => {
+  draft = null;
+  for (const k of Object.keys(DEFAULTS)) $(k).value = sim.c[k];
+  $("cwMax").onchange();
+  $("discard").hidden = true;
+  remember();
+};
+$("config").onsubmit = (e) => {
+  e.preventDefault();
+  const c = Object.fromEntries(
+    Object.keys(DEFAULTS).map((k) => [
+      k,
+      k === "mode" ? $(k).value : Number($(k).value),
+    ]),
+  );
+  reset(c);
+  $("settings").close();
+  notify("已套用實驗設定");
+};
+$("batchForm").onsubmit = (e) => {
+  e.preventDefault();
+  advance(+$("events").value);
+  frame = eventMs;
+  render();
+  $("batch").close();
+  notify("已新增 " + num(+$("events").value) + " 次事件");
+};
+function download(name, rows) {
+  const url = URL.createObjectURL(
+    new Blob(["\ufeff" + csv(rows)], { type: "text/csv;charset=utf-8" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "wifi-" + name + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("stationCsv").onclick = () =>
+  download(
+    "stations",
+    sim.stations.map((st) => ({ ...sim.c, ...st })),
+  );
+$("sweepCsv").onclick = () => download("comparison", comparison);
+$("sweepForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const source = sim,
+    n = +$("samples").value,
+    r = +$("repeats").value,
+    data = [];
+  $("sweepBtn").disabled = true;
+  $("results").hidden = true;
+  $("chart").replaceChildren();
+  try {
+    for (const w of WINDOWS.filter((w) => w <= source.c.cwMax)) {
+      $("sweepBtn").textContent = "計算 CW " + w;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (sim !== source) return;
+      data.push({ ...sim.c, ...sweep(source.c, [w], n, r)[0] });
+    }
+    displayComparison(data);
+    remember();
+  } finally {
+    $("sweepBtn").disabled = false;
+    $("sweepBtn").textContent = "開始比較";
+  }
+};
+function displayComparison(data) {
+  comparison = data;
+  const { events: n, repeats: r } = data[0];
+  const max = Math.max(1, ...data.map((row) => row.throughput));
+  $("chart").innerHTML = data
+    .map(
+      (row) =>
+        `<div class="bar"><span>CW ${row.cwMin}</span><div><i style="width:${(row.throughput / max) * 100}%"></i></div><b>${fmt(row.throughput)} Mbps</b></div>`,
+    )
+    .join("");
+  $("sweepRows").innerHTML = data
+    .map(
+      (row) =>
+        "<tr>" +
+        [
+          row.cwMin,
+          fmt(row.throughput),
+          fmt(row.sd),
+          fmt(row.collisionRate) + "%",
+          fmt(row.attemptCollisionRate) + "%",
+          fmt(row.fairness, 3),
+          fmt(row.drops),
+        ]
+          .map((v) => "<td>" + v + "</td>")
+          .join("") +
+        "</tr>",
+    )
+    .join("");
+  $("sweepNote").textContent =
+    `每組 ${num(n)} 次事件，重複 ${r} 次。每組模擬時間可能不同。`;
+  $("results").hidden = false;
+}
+let stored = true;
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(records));
+    stored = true;
+  } catch {
+    stored = false;
+  }
+  historyView();
+}
+function historyView() {
+  $("storage").textContent = stored
+    ? "紀錄僅存在此瀏覽器，最多保留 100 筆。"
+    : "瀏覽器儲存空間無法使用，紀錄只保留到本頁關閉。";
+  $("historyCsv").disabled = !records.length;
+  document.querySelector('[data-dialog="clear"]').disabled = !records.length;
+  $("records").replaceChildren();
+  if (!records.length)
+    $("records").textContent =
+      "尚無紀錄。在模擬實驗中執行事件，再按「儲存實驗」。";
+  records.forEach(({ date, config: c, stats: s }) => {
+    const row = document.createElement("div");
+    row.className = "record between";
+    const text = document.createElement("div"),
+      desc = document.createElement("p"),
+      button = document.createElement("button");
+    text.textContent = `${new Date(date).toLocaleString("zh-TW")} · ${fmt(s.throughput)} Mbps`;
+    desc.textContent = `${c.stations} 台 · CWmin ${c.cwMin} · 種子 ${c.seed} · ${num(s.events)} 次事件`;
+    text.append(desc);
+    button.textContent = "重現";
+    button.onclick = () => {
+      reset(c, s.events);
+      view("lab");
+      notify("已重現實驗");
+    };
+    row.append(text, button);
+    $("records").append(row);
+  });
+}
+try {
+  const loaded = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  records = loaded
+    .filter((r) => {
+      try {
+        config(r.config);
+        return (
+          typeof r.date === "string" &&
+          Number.isInteger(r.stats.events) &&
+          r.stats.events >= 0 &&
+          r.stats.events <= 1e6 &&
+          Number.isFinite(r.stats.throughput)
+        );
+      } catch {
+        return false;
+      }
+    })
+    .slice(0, 100);
+} catch {
+  stored = false;
+}
+$("save").onclick = () => {
+  pause();
+  if (sim.events > 1e6) return notify("超過 100 萬次事件，請改用 CSV 匯出");
+  records.unshift({
+    date: new Date().toISOString(),
+    config: { ...sim.c },
+    stats: sim.stats(),
+  });
+  records.length = Math.min(records.length, 100);
+  persist();
+  notify(stored ? "已儲存到實驗紀錄" : "已暫存，關閉頁面後會遺失");
+};
+$("confirm").onclick = () => {
+  records = [];
+  persist();
+  $("clear").close();
+  notify("已清除紀錄");
+};
+$("historyCsv").onclick = () =>
+  download(
+    "history",
+    records.map((r) => ({ date: r.date, ...r.config, ...r.stats })),
+  );
+function listClients() {
+  const list = $("clients");
+  $("clientsCount").textContent = sim.stations.length;
+  if (list.children.length !== sim.stations.length) {
+    list.innerHTML = sim.stations
+      .map(
+        (st) =>
+          `<button data-id="${st.id}">${icon(deviceType(st.id), 21)}STA ${pad(st.id)}<i></i></button>`,
+      )
+      .join("");
+  }
+  for (const btn of list.children)
+    btn.className = sim.last.ids.includes(+btn.dataset.id) ? sim.last.kind : "";
+}
+function inspectStation(e) {
+  const b = e.target.closest("[data-id]");
+  if (!b) return;
+  pause();
+  const st = sim.stations[+b.dataset.id - 1];
+  $("stationTitle").textContent = "STA " + pad(st.id);
+  $("stationInfo").innerHTML = [
+    ["退避計數", st.backoff],
+    ["競爭視窗", st.cw],
+    ["目前重試", st.retries],
+    ["傳送嘗試", st.attempts],
+    ["成功", st.success],
+    ["碰撞", st.collisions],
+    ["丟棄", st.drops],
+  ]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+    .join("");
+  $("client").showModal();
+}
+historyView();
+restore();
+
+$("clients").onclick = inspectStation;
+network.onclick = inspectStation;
+network.onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    inspectStation(e);
+  }
+};
+
+    </script>
+  </body>
+</html>

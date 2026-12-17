@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeployLog | Docker 微服務實作</title><link rel="stylesheet" href="style.css"><script defer src="runtime.js"></script><script defer src="model.js"></script><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="#top"><span class="logo">DL</span> DeployLog <small> / HW06</small></a><nav><a href="#dashboard">工作台</a><a href="#architecture">架構</a><a href="#guide">部署教學</a><a href="#report">技術報告</a></nav><button id="theme" class="ghost">切換主題</button></header>
+<main id="top"><section class="hero"><div><p class="eyebrow">MODERN SOFTWARE ENGINEERING · WEEK 06</p><h1>從程式碼到<br><em>容器化部署。</em></h1><p>以 Nginx、Python REST API 與 PostgreSQL 建立部署紀錄管理平台，理解多容器協作、網路隔離及資料持久化。</p><a class="primary link" href="#dashboard">開始操作 ↓</a> <a class="ghost link" href="#guide">查看部署方式</a></div><div class="hero-terminal"><div class="term-top">● &nbsp;● &nbsp;● <span>deployment.sh</span></div><pre><span class="muted"># 啟動三個服務</span>
+$ docker compose up --build -d
+
+<span class="cyan">web</span>    nginx / :80
+<span class="cyan">api</span>    python / :8000
+<span class="cyan">db</span>     postgres / :5432
+
+<span class="muted"># 指令範例，非實際執行紀錄</span></pre></div></section>
+<section id="dashboard"><div class="section-head"><div><p class="eyebrow">01 / LIVE WORKSPACE</p><h2>部署管理工作台</h2></div><button class="ghost" id="refresh">重新整理</button></div><div class="notice" id="mode" role="status">正在初始化模式…</div><div class="metrics" id="metrics"></div><div class="workspace"><article class="panel"><h3>建立部署紀錄</h3><p class="muted">手動記錄版本與部署狀態，不會真正觸發部署。</p><form id="create-form"><label>服務名稱<input name="service" required maxlength="80" placeholder="例如 research-api"></label><label>版本<input name="version" required maxlength="40" placeholder="v1.2.0"></label><label>部署環境<select name="environment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select></label><label>備註<textarea name="note" maxlength="500" rows="3" placeholder="此次變更內容"></textarea></label><button class="primary" type="submit">＋ 新增部署</button></form></article><article class="panel wide"><div class="section-head"><h3>部署清單</h3><button id="export" class="ghost">匯出 CSV</button></div><div class="filters"><input id="search" placeholder="搜尋服務、版本、備註" aria-label="搜尋"><select id="filter" aria-label="環境篩選"><option value="">所有環境</option><option>development</option><option>staging</option><option>production</option></select></div><div class="tablewrap"><table><thead><tr><th>服務 / 版本</th><th>環境</th><th>狀態</th><th>操作</th></tr></thead><tbody id="records"></tbody></table></div><p id="message" role="status"></p></article></div><article class="panel audit"><div class="section-head"><h3>操作紀錄 Audit Trail</h3><span class="muted">最近 100 筆</span></div><div id="events"></div></article></section>
+<section id="architecture"><p class="eyebrow">02 / SYSTEM DESIGN</p><h2>三容器架構</h2><p>只有 Nginx 對主機公開連接埠；API 與資料庫透過 Compose 網路中的服務名稱互相連線。</p><div class="diagram"><div><small>CLIENT</small><b>Browser</b><span>127.0.0.1:8080</span></div><i>→</i><div><small>EDGE NETWORK</small><b>Nginx</b><span>Static / Reverse Proxy</span></div><i>→</i><div><small>EDGE + DATA</small><b>Python API</b><span>WSGI / Gunicorn :8000</span></div><i>→</i><div><small>PRIVATE DATA</small><b>PostgreSQL</b><span>Volume / :5432</span></div></div><div class="cards"><article class="panel"><h3>Image ≠ Container</h3><p>Image 是應用程式與依賴的唯讀模板；Container 則是基於 Image 建立的執行個體，具有獨立程序及檔案系統。</p></article><article class="panel"><h3>Network isolation</h3><p>web 僅連 edge，db 僅連 data，api 作為橋接兩個網路的應用服務；data 為 internal network。</p></article><article class="panel"><h3>Named volume</h3><p>db_data 儲存 PostgreSQL 資料。一般 compose down 不刪除 named volume；down -v 會刪除資料，應審慎使用。</p></article></div></section>
+<section id="guide"><p class="eyebrow">03 / HANDS-ON</p><h2>Docker 操作教學</h2><div class="steps"><article class="panel"><h3>01 · 確認工具與設定</h3><pre>docker --version
+docker compose version
+docker compose config</pre><p>確認 Docker Desktop / Engine 已啟動、Compose V2 可用，並檢查設定。</p></article><article class="panel"><h3>02 · Build & Run</h3><pre>docker compose up --build -d --wait
+docker compose ps</pre><p>建置 API Image，啟動 PostgreSQL、API、Nginx。開啟 <a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a>。</p></article><article class="panel"><h3>03 · 驗證與觀察</h3><pre>curl http://127.0.0.1:8080/api/health
+docker compose logs --tail=100
+docker compose exec db psql -U deploylog -d deploylog</pre><p>確認健康檢查並進入 PostgreSQL，使用 <code>SELECT * FROM deployments;</code> 查詢紀錄。</p></article><article class="panel"><h3>04 · 持久化與關閉</h3><pre>docker compose down
+docker compose up -d --wait
+docker compose ps</pre><p>重新建立容器，確認原紀錄保留。最後以 <code>docker compose down</code> 停止服務。</p></article></div></section>
+<section id="report"><p class="eyebrow">04 / TECHNICAL REPORT</p><h2>技術報告與實驗</h2><div class="cards"><article class="panel"><h3>REST API 契約</h3><table><tr><td>GET</td><td>/api/health</td></tr><tr><td>GET / POST</td><td>/api/deployments</td></tr><tr><td>PATCH / DELETE</td><td>/api/deployments/:id</td></tr><tr><td>GET</td><td>/api/events</td></tr></table><p>依操作回傳 200、201、204；驗證失敗 400、找不到 404、非法狀態轉換 409。</p></article><article class="panel"><h3>部署狀態機</h3><pre>planned → running → success
+               ↘ failed → running
+                     success → rolled_back</pre><p>狀態轉換在 API 層驗證，並以 SELECT FOR UPDATE 鎖定資料列，在同一交易記錄事件。</p></article><article class="panel"><h3>資料模型</h3><pre>deployments
+  id, service, version, environment
+  status, note, created_at, updated_at
+
+deployment_events
+  id, deployment_id, action
+  previous_status, new_status</pre><p>刪除部署紀錄後保留 audit history，便於追查歷史操作。</p></article></div><article class="panel"><h3>Dockerfile 與 Compose</h3><pre>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+# 完整版本另外建立非 root 使用者
+COPY api/ ./
+# Gunicorn 監聽 8000</pre><p>Compose 以 healthcheck 和 depends_on 管理啟動順序。Nginx 透過 Docker DNS 將 /api/ 請求轉送至 API。</p></article><article class="panel"><h3>測試與限制</h3><p id="test-summary">已執行 19 項 Python WSGI/API 測試（記憶體測試儲存層）與 9 項 JavaScript 模型測試，全部通過。Chromium 離線介面測試涵蓋新增、狀態更新、CSV、刪除與手機版面；使用注入 Storage，未驗證真實瀏覽器跨重新整理。另提供 Docker Compose 整合測試腳本。Docker daemon 不在製作環境中，容器建置、PostgreSQL 實際寫入與 volume 驗證尚未執行。GitHub Pages 僅提供本機資料示範，不代表三容器正在執行。</p><p>無帳號登入與權限控管，預設僅綁定本機；不適用直接公開上線。資料庫密碼為課堂示範值。</p></article><article class="panel"><h3>參考文件</h3><p><a href="https://github.com/ccc115a/_se/issues/10">課程作業要求</a> · <a href="https://docs.docker.com/compose/">Docker Compose</a> · <a href="https://docs.docker.com/engine/storage/volumes/">Docker volumes</a> · <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">Nginx proxy</a> · <a href="https://www.postgresql.org/docs/16/">PostgreSQL</a></p></article></section></main><footer>DeployLog · 現代軟體工程 HW06 · 獨立課堂實作</footer></body></html>

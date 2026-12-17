@@ -1,0 +1,7 @@
+PASS demo mode (injected storage)
+PASS create and text escaping
+PASS status transition
+PASS serialized state in injected storage (not a real reload)
+PASS search and CSV download
+PASS delete and audit
+PASS theme and mobile width

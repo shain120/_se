@@ -1,0 +1,2 @@
+PASS: enrollment guards, schedule, persistence, grade, CSV, admin student/course, announcements, report, theme, mobile width, no JS errors
+Storage: in-memory Storage test double (navigation blocked)

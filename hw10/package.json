@@ -1,0 +1,45 @@
+{
+  "name": "csma-ca-lab",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Deterministic Wi-Fi CSMA/CA simulator with animated packet transfers, contention-window sweeps and a local interactive lab.",
+  "main": "./index.js",
+  "exports": "./index.js",
+  "bin": {
+    "csma-ca-lab": "cli.js"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js",
+    "docs/index.html"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "start": "node cli.js",
+    "test": "node --test",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "csma-ca",
+    "wifi",
+    "simulation",
+    "backoff",
+    "wireless"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shain120/_se.git",
+    "directory": "hw10"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

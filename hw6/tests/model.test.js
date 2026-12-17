@@ -1,0 +1,10 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const M=require('../docs/model.js');const data={service:'api',version:'v1',environment:'staging',note:'demo'};
+test('seeded demo records',()=>assert.equal(M.seeded().state.records.length,3));
+test('create planned',()=>{let s=new M.DemoStore();assert.equal(s.create(data).status,'planned');assert.equal(s.state.events[0].action,'created')});
+test('reject empty',()=>assert.throws(()=>new M.DemoStore().create({...data,service:' '})));
+test('reject environment',()=>assert.throws(()=>new M.DemoStore().create({...data,environment:'wrong'})));
+test('reject illegal transition',()=>{let s=new M.DemoStore(),r=s.create(data);assert.throws(()=>s.transition(r.id,'success'));assert.equal(r.status,'planned')});
+test('retry and rollback',()=>{let s=new M.DemoStore(),r=s.create(data);for(const x of ['running','failed','running','success','rolled_back'])s.transition(r.id,x);assert.equal(r.status,'rolled_back');assert.equal(s.state.events.length,6)});
+test('delete preserves history',()=>{let s=new M.DemoStore(),r=s.create(data);s.delete(r.id);assert.equal(s.state.records.length,0);assert.equal(s.state.events.length,2)});
+test('serialize/restore',()=>{let s=M.seeded(),t=new M.DemoStore(JSON.parse(JSON.stringify(s.state)));assert.deepEqual(t.state,s.state);assert.equal(t.create(data).id,4)});
+test('csv escapes quotes and formula',()=>{const s=new M.DemoStore();s.create({...data,service:'=1+1',note:'a,"b"'});let csv=M.csv(s.state.records);assert.ok(csv.includes('"\'=1+1"'));assert.ok(csv.includes('"a,""b"""'))});

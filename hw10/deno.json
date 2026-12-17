@@ -1,0 +1,7 @@
+{
+  "name": "@shain120/csma-ca-lab",
+  "version": "1.0.0",
+  "exports": { ".": "./index.js", "./web": "./serve.ts" },
+  "license": "MIT",
+  "publish": { "include": ["index.js", "index.d.ts", "serve.ts", "docs/page.ts", "README.md", "LICENSE"] }
+}

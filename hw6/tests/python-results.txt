@@ -1,0 +1,24 @@
+test_audit_after_delete (test_api.ApiTests.test_audit_after_delete) ... ok
+test_bad_method (test_api.ApiTests.test_bad_method) ... ok
+test_create (test_api.ApiTests.test_create) ... ok
+test_environment (test_api.ApiTests.test_environment) ... ok
+test_extra_field (test_api.ApiTests.test_extra_field) ... ok
+test_health (test_api.ApiTests.test_health) ... ok
+test_invalid_json (test_api.ApiTests.test_invalid_json) ... ok
+test_invalid_transition (test_api.ApiTests.test_invalid_transition) ... ok
+test_length (test_api.ApiTests.test_length) ... ok
+test_list (test_api.ApiTests.test_list) ... ok
+test_not_found (test_api.ApiTests.test_not_found) ... ok
+test_oversize (test_api.ApiTests.test_oversize) ... ok
+test_required (test_api.ApiTests.test_required) ... ok
+test_retry (test_api.ApiTests.test_retry) ... ok
+test_transition (test_api.ApiTests.test_transition) ... ok
+test_unhealthy (test_api.ApiTests.test_unhealthy) ... ok
+test_unknown_path (test_api.ApiTests.test_unknown_path) ... ok
+test_unknown_status (test_api.ApiTests.test_unknown_status) ... ok
+test_wrong_content_type (test_api.ApiTests.test_wrong_content_type) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.002s
+
+OK
