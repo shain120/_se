@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101828" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Sonora · 音樂播放器</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="shimmer" x2="1" y2="1">
+          <stop stop-color="#9af5ff" />
+          <stop offset=".47" stop-color="#c5afff" />
+          <stop offset="1" stop-color="#ff89b3" />
+        </linearGradient>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path
+            fill="url(#shimmer)"
+            stroke="none"
+            d="M9.5 3.2Q11 11 17.8 12.6Q19.4 13.2 17.8 13.8Q11 15 9.5 22Q8.9 23.8 8.3 22Q7 15 1 13.8Q-.9 13.2 1 12.6Q7 11 8.3 3.2Q8.9 1.2 9.5 3.2ZM18.7 1Q19.4 5 22.7 5.7Q24 6 22.7 6.5Q19.4 7 18.7 11Q18.2 12 17.9 11Q17.2 7 14 6.5Q12.7 6 14 5.7Q17.2 5 17.9 1Q18.2 0 18.7 1Z"
+          />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M12 20V4m-7 7 7-7 7 7" />
+        </symbol>
+        <symbol id="loud" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M2 8H6L11 3.5Q12 2.8 12 4V20Q12 21.2 11 20.5L6 16H2Q1 16 1 15V9Q1 8 2 8"
+          />
+          <path d="M15.5 8Q19 12 15.5 16M19 5Q25 12 19 19" />
+        </symbol>
+        <symbol id="quiet" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M2 9h5l5-5v16l-5-5H2Z" />
+          <path d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+
+        <symbol id="start" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M6 4Q6 1.7 8 2.8L21 10.7Q23 12 21 13.3L8 21.2Q6 22.3 6 20Z"
+          />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path stroke-width="5.4" d="M7 5v14M17 5v14" />
+        </symbol>
+        <symbol id="next" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M1 5Q1 3 3 4L12 10V5Q12 3 14 4L23 10.7Q24.8 12 23 13.3L14 20Q12 21 12 19V14L3 20Q1 21 1 19Z"
+          />
+        </symbol>
+        <symbol id="shuffle" viewBox="0 0 24 24">
+          <path
+            d="M2 6h2.5C11 6 12 18 18 18h4m-3-3 3 3-3 3M2 18h2.5c2 0 3-1 4.8-3M14 9c1.5-2 2.4-3 4-3h4m-3-3 3 3-3 3"
+          />
+        </symbol>
+        <symbol id="repeat" viewBox="0 0 24 24">
+          <path
+            d="M3 12V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 12v3a4 4 0 0 1-4 4H5m3-3-3 3 3 3"
+          />
+        </symbol>
+        <symbol id="infinity" viewBox="0 0 24 24">
+          <path
+            stroke-width="2.3"
+            d="M12 12C8 6 6.4 6.5 5.5 6.5C.1 6.5.1 17.5 5.5 17.5C9.5 17.5 14.5 6.5 18.5 6.5C24 6.5 24 17.5 18.5 17.5Q16 17.5 12 12"
+          />
+        </symbol>
+        <symbol id="external" viewBox="0 0 24 24">
+          <path d="M6 18 18 6M7 6h11v11" />
+        </symbol>
+        <symbol id="music" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10.6" fill="#ff1439" stroke="none" />
+          <circle cx="12" cy="12" r="7" stroke-width="1" />
+          <path fill="white" stroke="none" d="M10 8.4 16 12l-6 3.6Z" />
+        </symbol>
+        <symbol id="home" viewBox="0 0 24 24">
+          <path d="m2 11 10-9 10 9M5 9v11h5v-6h4v6h5V9" />
+        </symbol>
+        <symbol id="star" viewBox="0 0 24 24">
+          <path
+            stroke-width="1.85"
+            d="M12 2 15 8.5 22 9.4 17 14.5 18.2 22 12 18.3 5.8 22 7 14.5 2 9.4 9 8.5Z"
+          />
+        </symbol>
+        <symbol id="list" viewBox="0 0 24 24">
+          <path
+            stroke-width="1.85"
+            d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"
+          />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <path stroke-width="1.85" d="M12 3a9 9 0 1 0 .01 0M12 7v5l4 2" />
+        </symbol>
+        <symbol id="lens" viewBox="0 0 24 24">
+          <path stroke-width="1.85" d="M10 3a7 7 0 1 0 .01 0M15 15l6 6" />
+        </symbol>
+        <symbol id="chevron" viewBox="0 0 24 24">
+          <path stroke-width="1.85" d="m5 9 7 7 7-7" />
+        </symbol>
+        <symbol id="station" viewBox="0 0 24 24">
+          <path
+            stroke-width="1.85"
+            d="M12 10a2 2 0 1 0 .1 0M7.5 7a7 7 0 0 0 0 10M16.5 7a7 7 0 0 1 0 10M4.5 4a11 11 0 0 0 0 16M19.5 4a11 11 0 0 1 0 16"
+          />
+        </symbol>
+        <symbol id="albumIcon" viewBox="0 0 24 24">
+          <path stroke-width="1.85" d="M4 4h16v16H4ZM12 8a4 4 0 1 0 .01 0" />
+        </symbol>
+        <symbol id="more" viewBox="0 0 24 24">
+          <path stroke-width="3.3" d="M5 12h.5m6.2 0h.5m6.2 0h.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="backdrop" aria-hidden="true"><div id="mist"></div></div>
+    <nav id="side" class="glass" aria-label="音樂導覽">
+      <h1>
+        <span class="logo"><i></i><i></i><i></i><i></i><i></i></span>Sonora
+      </h1>
+      <button data-view="search">
+        <svg><use href="#lens" /></svg><span>搜尋</span></button
+      ><button data-view="home">
+        <svg><use href="#home" /></svg><span>首頁</span></button
+      ><button data-view="radio">
+        <svg><use href="#station" /></svg><span>電台</span>
+      </button>
+      <h3>資料庫</h3>
+      <button data-view="recent">
+        <svg><use href="#clock" /></svg><span>最近播放</span></button
+      ><button data-view="favorites">
+        <svg><use href="#star" /></svg><span>我的收藏</span></button
+      ><button data-view="queue">
+        <svg><use href="#list" /></svg><span>待播清單</span>
+      </button>
+      <h3>播放列表</h3>
+      <button data-view="starter">
+        <svg><use href="#albumIcon" /></svg><span>今日選曲</span>
+      </button>
+      <div id="playlists"></div>
+    </nav>
+    <header>
+      <h2 id="heading">首頁</h2>
+      <form id="search" role="search" autocomplete="off">
+        <div class="field">
+          <svg><use href="#spark" /></svg>
+          <input
+            id="prompt"
+            type="search"
+            maxlength="180"
+            placeholder="AI 搜尋，想聽什麼音樂？"
+            aria-label="AI 搜尋，依心情、曲風、歌名或 YouTube Music 連結建立歌單"
+            aria-controls="ideas"
+            aria-expanded="false"
+          />
+          <button id="send" type="submit" aria-label="建立 10 首歌單">
+            <svg><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div id="ideas" class="glass" hidden>
+          <strong>試試這樣說</strong>
+          <button type="button" data-query="給我特別的">
+            <svg><use href="#spark" /></svg>給我特別的
+          </button>
+          <button type="button" data-query="給我 Rap 和 J-Pop">
+            <svg><use href="#spark" /></svg>給我 Rap 和 J-Pop
+          </button>
+          <button type="button" data-query="以 YOASOBI 的〈アイドル〉開始">
+            <svg><use href="#spark" /></svg>以 YOASOBI 的〈アイドル〉開始
+          </button>
+          <button type="button" id="fromSong">
+            <svg><use href="#music" /></svg><span></span>
+          </button>
+          <small
+            >AI 選 10 首，接著由 YouTube Music 電台續播。<br />僅限台灣
+            IP，搜尋內容會送至 Cloudflare Workers AI。</small
+          >
+        </div>
+      </form>
+      <div class="utilities">
+        <button id="mute" aria-label="靜音">
+          <svg><use href="#loud" /></svg>
+        </button>
+        <input
+          id="volume"
+          max="100"
+          aria-label="音量"
+          type="range"
+          value="75"
+        />
+        <a class="home" href="../../" aria-label="回作業集" title="回作業集"
+          ><svg><use href="#home" /></svg
+        ></a>
+      </div>
+    </header>
+    <main id="feed"></main>
+    <footer id="dock" class="glass" aria-label="迷你播放器">
+      <div class="miniTransport">
+        <button id="random" aria-label="隨機排列">
+          <svg><use href="#shuffle" /></svg></button
+        ><button id="back" aria-label="上一首">
+          <svg><use href="#next" /></svg></button
+        ><button id="miniPlay" aria-label="播放">
+          <svg><use href="#start" /></svg></button
+        ><button id="forward" aria-label="下一首">
+          <svg><use href="#next" /></svg></button
+        ><button id="cycle" aria-label="循環">
+          <svg><use href="#repeat" /></svg>
+        </button>
+      </div>
+      <div class="lcd">
+        <button id="expand" aria-label="展開播放畫面">
+          <img id="miniCover" alt="" /><span class="name"
+            ><b id="miniTitle"></b><small id="miniArtist"></small
+          ></span>
+        </button>
+        <input
+          id="miniSeek"
+          type="range"
+          min="0"
+          value="0"
+          max="1"
+          step=".1"
+          aria-label="迷你播放器進度"
+          disabled
+        />
+      </div>
+      <button id="miniLove" aria-label="加入收藏">
+        <svg><use href="#star" /></svg>
+      </button>
+      <button id="upNext" aria-label="待播清單">
+        <svg><use href="#list" /></svg>
+      </button>
+      <nav id="mobileNav" aria-label="音樂導覽">
+        <button data-view="home">
+          <svg><use href="#home" /></svg><span>首頁</span></button
+        ><button data-view="radio">
+          <svg><use href="#station" /></svg><span>電台</span></button
+        ><button data-view="library">
+          <svg><use href="#albumIcon" /></svg><span>資料庫</span></button
+        ><button data-view="search">
+          <svg><use href="#lens" /></svg><span>AI 搜尋</span>
+        </button>
+      </nav>
+    </footer>
+    <div id="now">
+      <div class="sheetTop">
+        <button aria-label="收合播放器" id="collapse">
+          <svg><use href="#chevron" /></svg></button
+        ><span id="originText"></span>
+      </div>
+      <div class="stage">
+        <section class="deck" aria-label="正在播放">
+          <div class="art">
+            <button id="cover" aria-label="播放目前歌曲">
+              <img id="album" alt="" fetchpriority="high" />
+            </button>
+            <div id="video" hidden><div id="player"></div></div>
+          </div>
+          <div class="info">
+            <div class="name">
+              <h2 id="title"></h2>
+              <p id="artist"></p>
+            </div>
+            <button id="love" class="round" aria-label="加入收藏">
+              <svg><use href="#star" /></svg></button
+            ><button
+              id="similar"
+              class="round"
+              aria-label="以這首歌建立 AI 歌單"
+              title="以這首歌建立 AI 歌單"
+            >
+              <svg><use href="#spark" /></svg>
+            </button>
+          </div>
+          <div class="progress">
+            <input
+              id="seek"
+              aria-label="播放進度"
+              type="range"
+              min="0"
+              max="1"
+              value="0"
+              step="0.1"
+              disabled
+            />
+            <div><time id="time">0:00</time><time id="length"></time></div>
+          </div>
+          <div class="transport">
+            <button
+              id="shuffleBtn"
+              aria-label="隨機排列待播歌曲"
+              title="隨機排列待播歌曲"
+            >
+              <svg><use href="#shuffle" /></svg>
+            </button>
+            <button id="prev" aria-label="上一首">
+              <svg><use href="#next" /></svg>
+            </button>
+            <button id="play" aria-label="播放">
+              <svg><use href="#start" /></svg>
+            </button>
+            <button id="skip" aria-label="下一首">
+              <svg><use href="#next" /></svg>
+            </button>
+            <button id="repeatBtn" aria-label="切換循環模式">
+              <svg><use href="#repeat" /></svg>
+            </button>
+          </div>
+          <a
+            class="source"
+            id="source"
+            href="https://music.youtube.com/"
+            target="_blank"
+            rel="noopener"
+            ><svg><use href="#music" /></svg>YouTube Music<svg>
+              <use href="#external" /></svg
+          ></a>
+          <p id="problem" role="alert" hidden></p>
+        </section>
+        <section class="library glass" aria-label="音樂資料庫">
+          <div class="tabs">
+            <button id="queueBtn" aria-pressed="true">待播清單</button>
+            <button id="savedBtn" aria-pressed="false">我的收藏</button>
+          </div>
+          <div class="caption">
+            <h2 id="mixName">今日選曲</h2>
+            <span id="count"></span>
+          </div>
+          <div id="tracks"></div>
+          <div class="radio">
+            <svg><use href="#infinity" /></svg>
+            <div>
+              <strong>自動接續</strong
+              ><small id="radioNote">YouTube Music 電台</small>
+            </div>
+            <button
+              id="auto"
+              role="switch"
+              aria-checked="true"
+              aria-label="自動接續 YouTube Music 電台"
+            >
+              <span></span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <aside id="notice" role="status" hidden></aside>
+    <template id="row"
+      ><button class="track">
+        <img width="44" height="44" alt="" /><span class="name"
+          ><b></b><small></small></span
+        ><span class="bars"><i></i><i></i><i></i><i></i></span
+        ><time></time></button
+    ></template>
+  </body>
+</html>

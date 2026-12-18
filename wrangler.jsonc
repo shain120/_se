@@ -1,5 +1,12 @@
 {
   "name": "shain120-se-portfolio",
+  "main": "hw3/hw3-1/worker.mjs",
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "MIX_LIMIT", "namespace_id": "3101", "simple": { "limit": 3, "period": 60 } },
+    { "name": "TOTAL_LIMIT", "namespace_id": "3102", "simple": { "limit": 12, "period": 60 } },
+    { "name": "RADIO_LIMIT", "namespace_id": "3103", "simple": { "limit": 20, "period": 60 } }
+  ],
   "compatibility_date": "2025-06-01",
   "workers_dev": false,
   "preview_urls": false,

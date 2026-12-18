@@ -129,6 +129,15 @@ const finder = $("finder"),
   lightbox = $("lightbox");
 const scrollBehavior = () => (reduced.matches ? "instant" : "smooth");
 const extraLinks = {
+  3: [
+    [
+      "HW 3-1 · Sonora 音樂播放器",
+      new URL(
+        "hw3/hw3-1/",
+        location.protocol === "file:" ? "https://shain120.github.io/_se/" : location.href,
+      ).href,
+    ],
+  ],
   4: [
     [
       "母專案 · main",

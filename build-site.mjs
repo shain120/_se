@@ -10,6 +10,8 @@ function copy(from, to = from) {
 }
 copy("index.html");
 copy("portfolio");
+for (const name of ["index.html", "app.js", "style.css", "starter.js"])
+  copy("hw3/hw3-1/" + name);
 for (const n of [1, 2, 3, 6, 10])
   copy("hw" + n + "/docs/index.html", "hw" + n + "/index.html");
 for (const name of ["app.js", "style.css", "runtime.js", "model.js"])
