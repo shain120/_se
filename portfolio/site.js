@@ -21,6 +21,14 @@ const work = [
     "CSMA/CA 無線網路",
   ],
   [
+    "3-1",
+    "Sonora 音樂播放器",
+    "用歌名、心情或 YouTube 連結建立 10 首歌的播放清單。播完後，由 YouTube Music 電台接續推薦。AI 搜尋限台灣 IP。",
+    "sonora",
+    "YouTube Music AI 歌單 3-1 HW03-1 播放器",
+    "hw3/hw3-1",
+  ],
+  [
     4,
     "Git 分支與 Fork",
     "比較母專案的 main 和 testbranch，再查看自己的 Fork 如何保留獨立的修改。",
@@ -88,6 +96,11 @@ const highlights = [
     "固定裝置數量，分別用小視窗和大視窗跑一次實驗。觀察碰撞次數降低時，等待時間有沒有跟著改變。",
   ],
   [
+    "YouTube Music",
+    "從一首喜歡的歌出發，或讓 AI 挑些平常沒聽過的歌。",
+    "試著連續搜尋兩次「給我特別的」，比較兩份歌單。再貼上歌曲連結，確認第一首和指定版本相同。",
+  ],
+  [
     "版本控制",
     "分支和 Fork 都能讓開發者獨立修改程式，差別在哪裡？",
     "先對照母專案的兩個分支，觀察網址中的分支名稱。再打開子專案，確認儲存庫的擁有者如何改變。",
@@ -129,15 +142,6 @@ const finder = $("finder"),
   lightbox = $("lightbox");
 const scrollBehavior = () => (reduced.matches ? "instant" : "smooth");
 const extraLinks = {
-  3: [
-    [
-      "HW 3-1 · Sonora 音樂播放器",
-      new URL(
-        "hw3/hw3-1/",
-        location.protocol === "file:" ? "https://shain120.github.io/_se/" : location.href,
-      ).href,
-    ],
-  ],
   4: [
     [
       "母專案 · main",
@@ -157,7 +161,7 @@ const extraLinks = {
   ],
   10: [["JSR 套件 · 1.0.0", "https://jsr.io/@shain120/csma-ca-lab@1.0.0"]],
 };
-const items = work.map(([n, title, desc, icon, tags], index) => {
+const items = work.map(([n, title, desc, icon, tags, path], index) => {
   const kind = n === 4 || n === 8 || n >= 12 ? "notes" : "web";
   const week = "HW " + String(n).padStart(2, "0");
   const [topic, summary, guide] = highlights[index];
@@ -171,8 +175,8 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
       : kind === "web" && n !== 7
         ? "docs/"
         : "";
-  const page = new URL(`hw${n}/${docs}`, base).href;
-  const source = "https://github.com/shain120/_se/tree/main/hw" + n;
+  const page = new URL(path ? path + "/" : `hw${n}/${docs}`, base).href;
+  const source = "https://github.com/shain120/_se/tree/main/" + (path || "hw" + n);
   const preview =
     n === 4
       ? "portfolio/branches.svg"
@@ -225,7 +229,7 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
     kind,
     card,
     result,
-    text: `${title} ${desc} ${tags} ${topic} ${summary}`.toLowerCase(),
+    text: `hw${n} ${title} ${desc} ${tags} ${topic} ${summary}`.toLowerCase(),
   };
 });
 

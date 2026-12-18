@@ -1,4 +1,10 @@
 import { starter } from "./starter.js";
+import {
+  discovery,
+  historyTokens,
+  normalize,
+  videoIdFromText,
+} from "./selection.js";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -275,6 +281,13 @@ function openPlayer() {
         clearTimeout(bufferTimer);
         setPlaying(false);
         if (
+          position === 0 &&
+          mixes.some((m) => m.name === label && m.seedId === current().id)
+        ) {
+          warn("指定版本無法嵌入，請前往原站收聽或按下一首。");
+          return;
+        }
+        if (
           auto &&
           [100, 101, 150].includes(event.data) &&
           ++failedTracks < 3
@@ -511,45 +524,63 @@ document.addEventListener("keydown", (e) => {
 async function generate(prompt, id) {
   if ($("send").disabled) return;
   prompt = prompt.trim();
+  const original = prompt;
   if (!prompt) {
     $("prompt").focus();
     ideas(true);
     return;
   }
-  if (/^https?:\/\//i.test(prompt)) {
-    let url;
-    try {
-      url = new URL(prompt);
-    } catch {}
-    const seed = url?.searchParams.get("v");
-    if (
-      url?.hostname !== "music.youtube.com" ||
-      !/^[\w-]{11}$/.test(seed || "")
-    )
-      return notify("請貼上 YouTube Music 的歌曲連結。");
-    id = seed;
-    prompt = "從這首歌延伸相似曲風";
+  if (/https?:\/\//i.test(prompt)) {
+    id = videoIdFromText(prompt);
+    if (!id) return notify("請貼上 YouTube 或 YouTube Music 的單曲連結。");
+    // Strip share parameters, playlist IDs and tracking data from model input.
+    prompt =
+      prompt.replace(/https?:\/\/\S+/gi, "").trim() || "從這首歌延伸相似曲風";
   }
+  if (prompt.length > 180) return notify("請將搜尋文字縮短至 180 字以內。");
+  const explore = discovery(prompt);
+  const previous = mixes.filter((m) =>
+    id ? m.seedId === id : normalize(m.prompt || m.name) === normalize(prompt),
+  );
+  const avoid = explore
+    ? [...mixes.flatMap((m) => m.tracks), ...recents, ...starter]
+    : previous.flatMap((m) => m.tracks);
+  const history = avoid.length ? historyTokens(avoid) : undefined;
   ideas(false);
   $("prompt").blur();
-  $("prompt").value = prompt;
+  $("prompt").value = original;
   $("prompt").readOnly = true;
   $("send").disabled = true;
   $("search").classList.add("busy");
-  notify("AI 正在選 10 首歌…", 0);
+  notify(
+    explore
+      ? "正在挑選較少人聽的歌…"
+      : id
+        ? "正在確認指定版本並挑選另外 9 首…"
+        : "AI 正在選 10 首歌…",
+    0,
+  );
   try {
-    const { tracks, matched } = await request("mix", { prompt, id });
+    const { tracks, matched, seedId } = await request("mix", {
+      prompt,
+      id,
+      history,
+    });
     if (tracks.length !== 10) throw new Error("未能取得完整歌單。");
     queue = tracks;
-    label = id ? "從〈" + tracks[0].title + "〉延伸" : prompt;
+    label = seedId
+      ? "從〈" + tracks[0].title + "〉延伸"
+      : explore
+        ? prompt + " · " + tracks[0].artist
+        : prompt;
     inSaved = false;
     auto = true;
     repeat = "off";
     showModes();
     $("tracks").scrollTop = 0;
     mixes = [
-      { name: label, tracks: queue.slice() },
-      ...mixes.filter((m) => m.name !== label),
+      { name: label, tracks: queue.slice(), prompt, seedId },
+      ...mixes.filter((m) => explore || m.name !== label),
     ].slice(0, 6);
     drawPlaylists();
     choose(0, playing);
@@ -645,6 +676,19 @@ function shelf(title, list, style, feed = $("feed")) {
       playList(list, 0, title),
     );
     start.append("播放");
+    const active =
+      view === "mix" &&
+      mixes.find((m) => m.name === label && m.tracks[0]?.id === queue[0]?.id);
+    if (active?.prompt) {
+      const refresh = iconButton(
+        "shuffle",
+        active.seedId ? "保留第一首，換掉其他 9 首" : "換一批，避開近期歌曲",
+        () => generate(active.prompt, active.seedId),
+      );
+      refresh.className = "refresh";
+      refresh.append("換一批");
+      bar.append(refresh);
+    }
     bar.append(start);
     heading.append(bar);
   } else {
@@ -692,6 +736,8 @@ function shelf(title, list, style, feed = $("feed")) {
     coverImage(img, song, square ? 480 : 120);
     item.dataset.song = song.id;
     item.title = song.title + " · " + song.artist;
+    if (Number.isFinite(song.plays))
+      item.title += " · 約 " + song.plays.toLocaleString("zh-TW") + " 次播放";
     item.querySelector("b").textContent = song.title;
     item.querySelector("small").textContent = song.artist;
     item.onclick = () => playList(list, index, title);

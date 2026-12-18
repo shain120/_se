@@ -1,4 +1,4 @@
-import { mix, radio } from "./music.mjs";
+import { mix, radio, MissingTrack } from "./music.mjs";
 const allowed = new Set([
   "https://se.4shain.dpdns.org",
   "https://shain120.github.io",
@@ -38,14 +38,17 @@ export default {
       !request.headers.get("Content-Type")?.startsWith("application/json") ||
       !(
         Number(request.headers.get("Content-Length")) > 0 &&
-        Number(request.headers.get("Content-Length")) <= 2048
+        Number(request.headers.get("Content-Length")) <= 4096
       )
     )
       return reply({ error: "請縮短搜尋內容。" }, 400);
     const input = await request.json().catch(() => null);
     const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
     const id = input?.id;
+    const history = input?.history ?? "";
     if (
+      typeof history !== "string" ||
+      !/^(?:[0-9a-f]{8}){0,300}$/.test(history) ||
       ((!isMix || id !== undefined) &&
         (typeof id !== "string" || !/^[\w-]{11}$/.test(id))) ||
       (isMix && (!prompt || prompt.length > 180))
@@ -61,10 +64,18 @@ export default {
         headers["Retry-After"] = "60";
         return reply({ error: "使用次數已達上限，請一分鐘後再試。" }, 429);
       }
-      if (isMix) return reply(await mix(env.AI, prompt, id));
+      if (isMix) return reply(await mix(env.AI, prompt, id, history));
       const tracks = (await radio(id)).filter((x) => x.id !== id);
       if (tracks.length) return reply({ tracks });
-    } catch {
+    } catch (error) {
+      if (error instanceof MissingTrack)
+        return reply(
+          {
+            error:
+              "YouTube Music 找不到這個版本。請確認連結，或貼上原曲網址。原歌單已保留。",
+          },
+          422,
+        );
       // Never log search text, visitor data or provider responses.
     }
     return reply(

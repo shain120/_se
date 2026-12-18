@@ -156,9 +156,9 @@
           <input
             id="prompt"
             type="search"
-            maxlength="180"
-            placeholder="AI 搜尋，想聽什麼音樂？"
-            aria-label="AI 搜尋，依心情、曲風、歌名或 YouTube Music 連結建立歌單"
+            maxlength="1024"
+            placeholder="AI 搜尋，輸入歌名或貼上連結"
+            aria-label="AI 搜尋，依心情、曲風、歌名或 YouTube 連結建立歌單"
             aria-controls="ideas"
             aria-expanded="false"
           />
@@ -181,8 +181,8 @@
             <svg><use href="#music" /></svg><span></span>
           </button>
           <small
-            >AI 選 10 首，接著由 YouTube Music 電台續播。<br />僅限台灣
-            IP，搜尋內容會送至 Cloudflare Workers AI。</small
+            >貼上 YouTube 或 YouTube Music 連結，可指定第一首的版本。<br />「給我特別的」會避開近期歌曲。搜尋文字會送至
+            Workers AI，近期曲目代碼只供伺服器去重。限台灣 IP。</small
           >
         </div>
       </form>

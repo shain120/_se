@@ -2,6 +2,7 @@
 
 [作品集](https://se.4shain.dpdns.org/) · [GitHub Pages](https://shain120.github.io/_se/)
 
+- **HW3-1 Sonora** · [音樂播放器](https://se.4shain.dpdns.org/hw3/hw3-1/) · [原始碼](hw3/hw3-1/)
 - **HW4 Git 協作** · [操作筆記](hw4/) · [母專案 main](https://github.com/se-test-example1/git-example/tree/main) · [testbranch](https://github.com/se-test-example1/git-example/tree/testbranch) · [子專案](https://github.com/shain120/git-example)
 - **HW6 Docker** · [操作紀錄與系統架構](hw6/) · [容器測試](https://github.com/shain120/_se/actions/workflows/hw6-docker.yml)
 - **HW10 WiFi Lab** · [JSR @shain120/csma-ca-lab 1.0.0](https://jsr.io/@shain120/csma-ca-lab@1.0.0) · [原始碼](hw10/)
