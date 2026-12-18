@@ -14,7 +14,8 @@ for (const n of [1, 2, 3, 6, 10])
   copy("hw" + n + "/docs/index.html", "hw" + n + "/index.html");
 for (const name of ["app.js", "style.css", "runtime.js", "model.js"])
   copy("hw6/docs/" + name, "hw6/" + name);
-for (const n of [4, 7, 12, 13]) copy("hw" + n + "/index.html");
+for (const n of [4, 7, 8, 12, 13]) copy("hw" + n + "/index.html");
+copy("hw8/dns.png");
 for (const path of [
   "hw7/pages.js",
   "hw7/public/app.js",

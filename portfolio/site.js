@@ -42,6 +42,13 @@ const work = [
     "Node.js 測試 Playwright",
   ],
   [
+    8,
+    "Cloudflare DNS 設定",
+    "記錄 4shain.dpdns.org 的 A、Tunnel 和 Worker 設定。截圖經 AI 遮蔽處理，已隱藏 IP 與 Tunnel 名稱。",
+    "dns",
+    "網域 DNS Cloudflare Worker",
+  ],
+  [
     10,
     "WiFi Lab 模擬器",
     "透過封包動畫與事件重播，逐步觀察 CSMA/CA 如何協調無線傳輸。",
@@ -96,6 +103,11 @@ const highlights = [
     "輸入一筆任務，勾選完成後重新整理。靜態頁用瀏覽器保留清單，原始 Node.js 版本則由伺服器管理。",
   ],
   [
+    "DNS 紀錄",
+    "從 DNS 記錄找出作品集的入口。",
+    "查看最後一列，se.4shain.dpdns.org 對應到 shain120-se-portfolio，類型為 Worker。",
+  ],
+  [
     "套件與重播",
     "將無線網路模擬核心封裝成網頁和命令列都能用的套件。",
     "從封包重播找出兩台裝置同時傳送的時刻，再看它們各自選擇的下一次退避時間。",
@@ -137,7 +149,7 @@ const extraLinks = {
   10: [["JSR 套件 · 1.0.0", "https://jsr.io/@shain120/csma-ca-lab@1.0.0"]],
 };
 const items = work.map(([n, title, desc, icon, tags], index) => {
-  const kind = n === 4 || n >= 12 ? "notes" : "web";
+  const kind = n === 4 || n === 8 || n >= 12 ? "notes" : "web";
   const week = "HW " + String(n).padStart(2, "0");
   const [topic, summary, guide] = highlights[index];
   const base =
@@ -153,7 +165,11 @@ const items = work.map(([n, title, desc, icon, tags], index) => {
   const page = new URL(`hw${n}/${docs}`, base).href;
   const source = "https://github.com/shain120/_se/tree/main/hw" + n;
   const preview =
-    n === 4 ? "portfolio/branches.svg" : `portfolio/previews/hw${n}.jpg`;
+    n === 4
+      ? "portfolio/branches.svg"
+      : n === 8
+        ? "hw8/dns.png"
+        : `portfolio/previews/hw${n}.jpg`;
   const card = document.createElement("article");
   card.className = "capsule";
   card.innerHTML = `<h3><button class="trigger" aria-expanded="false" aria-controls="work-${n}">
